@@ -5,7 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Version 4.0.0
+## Version 4.0.1 — 2026-12-27
+
+### Added
+
+* Flex recipe (`vardumper/ibexa-migration-bundle/4.0/`) published to a
+  `flex/main` endpoint branch by CI; enables the bundle for all
+  environments and copies `Resources/config/ibexa_migration.yaml`
+  into `config/packages/`.
+
+### Removed
+
+* Inherited Ibexa 4.x test suite (PHPUnit tests, DSL fixtures,
+  `.euts.4.x.env` files) and the stale euts CI workflow.
+
+## Version 4.0.0 — 2026-12-27
 
 ### Changed
 
