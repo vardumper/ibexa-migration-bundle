@@ -1,0 +1,23 @@
+name: Update Flex endpoint
+
+on:
+    push:
+        branches:
+            - main
+        paths:
+            - 'vardumper/**'
+            - '.github/workflows/flex-update.yml'
+
+defaults:
+    run:
+        shell: bash
+
+jobs:
+    call-flex-update:
+        uses: symfony/recipes/.github/workflows/callable-flex-update.yml@main
+        permissions:
+            contents: write
+        with:
+            branch: main
+        secrets:
+            token: ${{ secrets.GITHUB_TOKEN }}

@@ -40,8 +40,26 @@ Then make sure the bundle is active, generally by editing
 `config/bundles.php`:
 
 ```php
-vardumper\IbexaMigrationBundle\IbexaMigrationBundle::class => ['all' => true],
+vardumper\IbexaMigrationBundle\VardumperIbexaMigrationBundle::class => ['all' => true],
 ```
+
+### Flex recipe
+
+A [Symfony Flex](https://symfony.com/doc/current/setup/flex.html) recipe
+is maintained in this repository under `vardumper/ibexa-migration-bundle/4.0/`
+and published to a `flex/main` endpoint branch by CI. To use it, register
+the endpoint in your project's `composer.json`:
+
+```json
+"extra": {
+    "symfony": {
+        "endpoint": "https://api.github.com/repos/vardumper/ibexa-migration-bundle/contents/index.json?ref=flex/main"
+    }
+}
+```
+
+The recipe enables the bundle for all environments and copies
+`Resources/config/ibexa_migration.yaml` into `config/packages/`.
 
 ### Checking that the bundle is installed correctly
 
