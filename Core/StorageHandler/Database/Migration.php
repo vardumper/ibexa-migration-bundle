@@ -1,19 +1,19 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\StorageHandler\Database;
+namespace vardumper\IbexaMigrationBundle\Core\StorageHandler\Database;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Query\Expression\CompositeExpression;
 use Doctrine\DBAL\Schema\Schema;
-use Kaliop\IbexaMigrationBundle\API\StorageHandlerInterface;
-use Kaliop\IbexaMigrationBundle\API\Collection\MigrationCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\Value\Migration as APIMigration;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\StorageHandlerInterface;
+use vardumper\IbexaMigrationBundle\API\Collection\MigrationCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\Value\Migration as APIMigration;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
 
-use Kaliop\IbexaMigrationBundle\API\ConfigResolverInterface;
+use vardumper\IbexaMigrationBundle\API\ConfigResolverInterface;
 
 /**
  * Database-backed storage for info on executed migrations
@@ -434,8 +434,8 @@ class Migration extends TableStorage implements StorageHandlerInterface
     public function createTable()
     {
         /** @var \Doctrine\DBAL\Schema\AbstractSchemaManager $sm */
-        $sm = $this->getConnection()->getSchemaManager();
-        $dbPlatform = $sm->getDatabasePlatform();
+        $sm = $this->getConnection()->createSchemaManager();
+        $dbPlatform = $this->getConnection()->getDatabasePlatform();
 
         $schema = new Schema();
 

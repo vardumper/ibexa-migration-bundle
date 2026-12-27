@@ -1,16 +1,16 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
 use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
 use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
-use Kaliop\IbexaMigrationBundle\API\Collection\LocationCollection;
-use Kaliop\IbexaMigrationBundle\API\SortingMatcherInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidSortConditionsException;
+use vardumper\IbexaMigrationBundle\API\Collection\LocationCollection;
+use vardumper\IbexaMigrationBundle\API\SortingMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidSortConditionsException;
 
 class LocationMatcher extends QueryBasedMatcher implements SortingMatcherInterface
 {

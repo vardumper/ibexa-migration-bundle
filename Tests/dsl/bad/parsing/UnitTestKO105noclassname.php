@@ -1,6 +1,6 @@
 <?php
 
-use Kaliop\IbexaMigrationBundle\API\MigrationInterface;
+use vardumper\IbexaMigrationBundle\API\MigrationInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class noclassname implements MigrationInterface

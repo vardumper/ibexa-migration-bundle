@@ -1,14 +1,14 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\Collection\TagCollection;
-use Kaliop\IbexaMigrationBundle\API\EnumerableMatcherInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\MigrationGeneratorInterface;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\TagMatcher;
+use vardumper\IbexaMigrationBundle\API\Collection\TagCollection;
+use vardumper\IbexaMigrationBundle\API\EnumerableMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\MigrationGeneratorInterface;
+use vardumper\IbexaMigrationBundle\Core\Matcher\TagMatcher;
 use Netgen\TagsBundle\API\Repository\Values\Tags\Tag;
 
 /**

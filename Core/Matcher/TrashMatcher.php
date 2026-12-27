@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
-use Kaliop\IbexaMigrationBundle\API\Collection\TrashedItemCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\Collection\TrashedItemCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
 
 /// q: is it better to extend Content or Location Matcher ?
 class TrashMatcher extends ContentMatcher

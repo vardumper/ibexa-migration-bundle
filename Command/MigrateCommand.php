@@ -1,14 +1,14 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Command;
+namespace vardumper\IbexaMigrationBundle\Command;
 
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
-use Kaliop\IbexaMigrationBundle\API\Exception\AfterMigrationExecutionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\Core\EventListener\TracingStepExecutedListener;
-use Kaliop\IbexaMigrationBundle\Core\MigrationService;
-use Kaliop\IbexaMigrationBundle\Core\Process\Process;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\API\Exception\AfterMigrationExecutionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\Core\EventListener\TracingStepExecutedListener;
+use vardumper\IbexaMigrationBundle\Core\MigrationService;
+use vardumper\IbexaMigrationBundle\Core\Process\Process;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\ArrayInput;

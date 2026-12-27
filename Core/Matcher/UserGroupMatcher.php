@@ -1,13 +1,13 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\Values\User\UserGroup;
-use Kaliop\IbexaMigrationBundle\API\Collection\UserGroupCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
-use Kaliop\IbexaMigrationBundle\API\KeyMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Collection\UserGroupCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\KeyMatcherInterface;
 
 /**
  * @todo add matching all groups of a user, all child groups of a group

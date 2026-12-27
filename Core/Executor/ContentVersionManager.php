@@ -1,19 +1,19 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\VersionInfo;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
-use Kaliop\IbexaMigrationBundle\API\Collection\VersionInfoCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ContentVersionMatcher;
-use Kaliop\IbexaMigrationBundle\Core\FieldHandlerManager;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ContentMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\SectionMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\UserMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ObjectStateMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ObjectStateGroupMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Helper\SortConverter;
+use vardumper\IbexaMigrationBundle\API\Collection\VersionInfoCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ContentVersionMatcher;
+use vardumper\IbexaMigrationBundle\Core\FieldHandlerManager;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ContentMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\SectionMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\UserMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ObjectStateMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ObjectStateGroupMatcher;
+use vardumper\IbexaMigrationBundle\Core\Helper\SortConverter;
 
 /**
  * Handles content-version migrations.

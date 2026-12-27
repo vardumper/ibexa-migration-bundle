@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Event;
+namespace vardumper\IbexaMigrationBundle\API\Event;
 
 use Symfony\Contracts\EventDispatcher\Event;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 
 class StepExecutedEvent extends Event
 {

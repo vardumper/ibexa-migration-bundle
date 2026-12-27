@@ -1,11 +1,11 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\Collection\AbstractCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Collection\AbstractCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 
 /**
  * A trait used by Executors which allow to set non-scalar values to references.

@@ -1,15 +1,15 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\LoopBreakException;
-use Kaliop\IbexaMigrationBundle\API\Exception\LoopContinueException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationStepSkippedException;
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
-use Kaliop\IbexaMigrationBundle\Core\MigrationService;
-use Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\LoopResolver;
+use vardumper\IbexaMigrationBundle\API\Exception\LoopBreakException;
+use vardumper\IbexaMigrationBundle\API\Exception\LoopContinueException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationStepSkippedException;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\Core\MigrationService;
+use vardumper\IbexaMigrationBundle\Core\ReferenceResolver\LoopResolver;
 
 class LoopExecutor extends AbstractExecutor
 {

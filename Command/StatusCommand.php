@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Command;
+namespace vardumper\IbexaMigrationBundle\Command;
 
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;

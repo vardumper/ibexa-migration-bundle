@@ -1,28 +1,28 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core;
+namespace vardumper\IbexaMigrationBundle\Core;
 
 use Ibexa\Contracts\Core\Repository\Repository;
-use Kaliop\IbexaMigrationBundle\API\ReferenceBagInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
-use Kaliop\IbexaMigrationBundle\API\Collection\MigrationDefinitionCollection;
-use Kaliop\IbexaMigrationBundle\API\StorageHandlerInterface;
-use Kaliop\IbexaMigrationBundle\API\LoaderInterface;
-use Kaliop\IbexaMigrationBundle\API\DefinitionParserInterface;
-use Kaliop\IbexaMigrationBundle\API\ExecutorInterface;
-use Kaliop\IbexaMigrationBundle\API\ContextProviderInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationStepExecutionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationSuspendedException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationStepSkippedException;
-use Kaliop\IbexaMigrationBundle\API\Exception\AfterMigrationExecutionException;
-use Kaliop\IbexaMigrationBundle\API\Event\BeforeStepExecutionEvent;
-use Kaliop\IbexaMigrationBundle\API\Event\StepExecutedEvent;
-use Kaliop\IbexaMigrationBundle\API\Event\MigrationAbortedEvent;
-use Kaliop\IbexaMigrationBundle\API\Event\MigrationSuspendedEvent;
+use vardumper\IbexaMigrationBundle\API\ReferenceBagInterface;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Collection\MigrationDefinitionCollection;
+use vardumper\IbexaMigrationBundle\API\StorageHandlerInterface;
+use vardumper\IbexaMigrationBundle\API\LoaderInterface;
+use vardumper\IbexaMigrationBundle\API\DefinitionParserInterface;
+use vardumper\IbexaMigrationBundle\API\ExecutorInterface;
+use vardumper\IbexaMigrationBundle\API\ContextProviderInterface;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationStepExecutionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationSuspendedException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationStepSkippedException;
+use vardumper\IbexaMigrationBundle\API\Exception\AfterMigrationExecutionException;
+use vardumper\IbexaMigrationBundle\API\Event\BeforeStepExecutionEvent;
+use vardumper\IbexaMigrationBundle\API\Event\StepExecutedEvent;
+use vardumper\IbexaMigrationBundle\API\Event\MigrationAbortedEvent;
+use vardumper\IbexaMigrationBundle\API\Event\MigrationSuspendedEvent;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
@@ -169,7 +169,7 @@ class MigrationService implements ContextProviderInterface
      *
      * @param int $limit 0 or below will be treated as 'no limit'
      * @param int $offset
-     * @return \Kaliop\IbexaMigrationBundle\API\Collection\MigrationCollection
+     * @return \vardumper\IbexaMigrationBundle\API\Collection\MigrationCollection
      */
     public function getMigrations($limit = null, $offset = null)
     {
@@ -182,7 +182,7 @@ class MigrationService implements ContextProviderInterface
      * @param int $status
      * @param int $limit 0 or below will be treated as 'no limit'
      * @param int $offset
-     * @return \Kaliop\IbexaMigrationBundle\API\Collection\MigrationCollection
+     * @return \vardumper\IbexaMigrationBundle\API\Collection\MigrationCollection
      */
     public function getMigrationsByStatus($status, $limit = null, $offset = null)
     {

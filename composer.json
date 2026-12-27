@@ -1,7 +1,7 @@
 {
-    "name": "mrk-te/ibexa-migration-bundle2",
+    "name": "vardumper/ibexa-migration-bundle",
     "type": "symfony-bundle",
-    "description": "The port of Kaliop eZ-Migration Bundle to Ibexa 5",
+    "description": "The port of Kaliop eZ-Migration Bundle to Ibexa 6",
     "keywords": ["migrations", "database", "ibexa"],
     "license": "GPL-2.0",
     "authors": [
@@ -23,35 +23,44 @@
             "name": "Marc Teinturier",
             "email": "m@m-te.fr",
             "role": "Developer"
+        },
+        {
+            "name": "Erik Pöhler",
+            "email": "erik@erikpoehler.com",
+            "role": "Maintainer"
         }
     ],
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
         "ext-ctype": "*",
         "ext-json": "*",
         "ext-pdo": "*",
-        "doctrine/dbal": "^2.11|^3.0",
-        "ibexa/core": "^5.0",
+        "doctrine/dbal": "^4.0",
+        "ibexa/core": "^6.0",
         "mtdowling/jmespath.php": "^2.0.0",
         "nikic/php-parser": "^5.0",
-        "symfony/expression-language": "*",
-        "symfony/process": "*",
-        "symfony/validator": "*",
-        "symfony/var-dumper": "*"
+        "symfony/expression-language": "^8.1",
+        "symfony/process": "^8.1",
+        "symfony/validator": "^8.1",
+        "symfony/var-dumper": "^8.1"
     },
     "require-dev": {
-        "phpunit/phpunit": "^9.6"
+        "phpunit/phpunit": "^12.0"
     },
     "conflict": {
         "kaliop/ezmigrationbundle": "*",
         "tanoconsulting/ezmigrationbundle2": "*",
-        "tanoconsulting/ibexa-migration-bundle": "*"
+        "tanoconsulting/ibexa-migration-bundle": "*",
+        "mrk-te/ibexa-migration-bundle2": "*"
     },
     "suggest": {
         "php-http/httplug-bundle": "Required for usage of HTTP/CALL migration steps"
     },
     "autoload": {
-        "psr-4": { "Kaliop\\IbexaMigrationBundle\\": "" }
+        "psr-4": { "vardumper\\IbexaMigrationBundle\\": "" }
+    },
+    "autoload-dev": {
+        "psr-4": { "vardumper\\IbexaMigrationBundle\\Tests\\": "Tests/" }
     },
     "config": {
         "allow-plugins": {

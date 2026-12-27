@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverBagInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverBagInterface;
 
 /**
  * @property ReferenceResolverBagInterface $referenceResolver

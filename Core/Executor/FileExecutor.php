@@ -1,11 +1,11 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\EmbeddedReferenceResolverBagInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\EmbeddedReferenceResolverBagInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 
 /**
  * @property EmbeddedReferenceResolverBagInterface $referenceResolver
@@ -78,7 +78,7 @@ class FileExecutor extends AbstractExecutor
      * @param MigrationStep $step
      * @return string[][]
      * @throws InvalidStepDefinitionException
-     * @throws \Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException
+     * @throws \vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException
      */
     protected function load_csv($step)
     {

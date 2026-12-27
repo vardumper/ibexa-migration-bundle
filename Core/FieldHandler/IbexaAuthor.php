@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
 use Ibexa\Core\FieldType\Author\Value as AuthorValue;
 use Ibexa\Core\FieldType\Author\Author;
-use Kaliop\IbexaMigrationBundle\API\FieldValueImporterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldValueImporterInterface;
 
 /**
  * @todo is this needed at all ?

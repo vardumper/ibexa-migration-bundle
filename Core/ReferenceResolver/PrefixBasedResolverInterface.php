@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\ReferenceResolver;
+namespace vardumper\IbexaMigrationBundle\Core\ReferenceResolver;
 
 /**
  * At the moment this interface does nothing more than its parent.

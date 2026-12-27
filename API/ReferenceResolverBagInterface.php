@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API;
+namespace vardumper\IbexaMigrationBundle\API;
 
 /**
  * A Reference Resolver that allows references to be added to it

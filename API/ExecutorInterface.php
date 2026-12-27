@@ -1,13 +1,13 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API;
+namespace vardumper\IbexaMigrationBundle\API;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\LoopBreakException;
-use Kaliop\IbexaMigrationBundle\API\Exception\LoopContinueException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationStepSkippedException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationSuspendedException;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Exception\LoopBreakException;
+use vardumper\IbexaMigrationBundle\API\Exception\LoopContinueException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationStepSkippedException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationSuspendedException;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 
 /**
  * Interface that all migration definition handlers need to implement.

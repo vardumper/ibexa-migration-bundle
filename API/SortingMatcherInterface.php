@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API;
+namespace vardumper\IbexaMigrationBundle\API;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidSortConditionsException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidSortConditionsException;
 
 interface SortingMatcherInterface extends MatcherInterface
 {

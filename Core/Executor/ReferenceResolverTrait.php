@@ -1,12 +1,12 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\Collection\AbstractCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Collection\AbstractCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 
 /**
  * A trait, used by Executors, which has code useful to resolve references

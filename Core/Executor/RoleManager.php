@@ -1,19 +1,19 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
 use Ibexa\Contracts\Core\Repository\Values\User\Limitation;
 use Ibexa\Contracts\Core\Repository\Values\User\Role;
 use Ibexa\Contracts\Core\Repository\Values\User\RoleDraft;
 use Ibexa\Contracts\Core\Repository\RoleService;
 use Ibexa\Contracts\Core\Repository\UserService;
-use Kaliop\IbexaMigrationBundle\API\Collection\RoleCollection;
-use Kaliop\IbexaMigrationBundle\API\EnumerableMatcherInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\MigrationGeneratorInterface;
-use Kaliop\IbexaMigrationBundle\Core\Helper\LimitationConverter;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\RoleMatcher;
+use vardumper\IbexaMigrationBundle\API\Collection\RoleCollection;
+use vardumper\IbexaMigrationBundle\API\EnumerableMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\MigrationGeneratorInterface;
+use vardumper\IbexaMigrationBundle\Core\Helper\LimitationConverter;
+use vardumper\IbexaMigrationBundle\Core\Matcher\RoleMatcher;
 
 /**
  * Handles role migrations.

@@ -1,11 +1,11 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
 use Ibexa\Core\FieldType\Relation\Value;
-use Kaliop\IbexaMigrationBundle\API\FieldValueImporterInterface;
-use Kaliop\IbexaMigrationBundle\API\FieldDefinitionConverterInterface;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ContentMatcher;
+use vardumper\IbexaMigrationBundle\API\FieldValueImporterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldDefinitionConverterInterface;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ContentMatcher;
 
 class IbexaRelation extends AbstractFieldHandler implements FieldValueImporterInterface, FieldDefinitionConverterInterface
 {

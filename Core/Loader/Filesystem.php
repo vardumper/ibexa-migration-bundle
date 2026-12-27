@@ -1,12 +1,12 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Loader;
+namespace vardumper\IbexaMigrationBundle\Core\Loader;
 
-use Kaliop\IbexaMigrationBundle\API\LoaderInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
-use Kaliop\IbexaMigrationBundle\API\Collection\MigrationDefinitionCollection;
-use Kaliop\IbexaMigrationBundle\API\ConfigResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\LoaderInterface;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Collection\MigrationDefinitionCollection;
+use vardumper\IbexaMigrationBundle\API\ConfigResolverInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 /**

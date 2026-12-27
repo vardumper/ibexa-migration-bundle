@@ -1,14 +1,14 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationSuspendedException;
-use Kaliop\IbexaMigrationBundle\API\ExecutorInterface;
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationSuspendedException;
+use vardumper\IbexaMigrationBundle\API\ExecutorInterface;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 
 class MigrationExecutor extends AbstractExecutor
 {

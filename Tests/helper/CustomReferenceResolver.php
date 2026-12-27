@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Tests\helper;
+namespace vardumper\IbexaMigrationBundle\Tests\helper;
 
-use Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\PrefixBasedResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\EnumerableReferenceResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\EmbeddedReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\Core\ReferenceResolver\PrefixBasedResolverInterface;
+use vardumper\IbexaMigrationBundle\API\EnumerableReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\API\EmbeddedReferenceResolverInterface;
 
 /**
  * Does nothing for the moment, except making sure that it can be injected correctly via a tagged service

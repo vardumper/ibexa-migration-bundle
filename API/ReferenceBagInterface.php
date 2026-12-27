@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API;
+namespace vardumper\IbexaMigrationBundle\API;
 
 /**
  * Used to identify those reference resolvers which can have references injected.

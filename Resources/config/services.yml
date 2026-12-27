@@ -40,103 +40,103 @@ parameters:
     # an 'java.lang.NegativeArraySizeException' error
     kaliop_migration_bundle.query_limit: 2147483647
 
-    kaliop_migration_bundle.migration_service.class: Kaliop\IbexaMigrationBundle\Core\MigrationService
+    kaliop_migration_bundle.migration_service.class: vardumper\IbexaMigrationBundle\Core\MigrationService
 
-    kaliop_migration_bundle.loader.filesystem.class: Kaliop\IbexaMigrationBundle\Core\Loader\Filesystem
-    kaliop_migration_bundle.loader.filesystem_recursive.class: Kaliop\IbexaMigrationBundle\Core\Loader\FilesystemRecursive
+    kaliop_migration_bundle.loader.filesystem.class: vardumper\IbexaMigrationBundle\Core\Loader\Filesystem
+    kaliop_migration_bundle.loader.filesystem_recursive.class: vardumper\IbexaMigrationBundle\Core\Loader\FilesystemRecursive
 
-    kaliop_migration_bundle.definition_parser.yaml.class: Kaliop\IbexaMigrationBundle\Core\DefinitionParser\YamlDefinitionParser
-    kaliop_migration_bundle.definition_parser.json.class: Kaliop\IbexaMigrationBundle\Core\DefinitionParser\JsonDefinitionParser
-    kaliop_migration_bundle.definition_parser.sql.class: Kaliop\IbexaMigrationBundle\Core\DefinitionParser\SQLDefinitionParser
-    kaliop_migration_bundle.definition_parser.php.class: Kaliop\IbexaMigrationBundle\Core\DefinitionParser\PHPDefinitionParser
+    kaliop_migration_bundle.definition_parser.yaml.class: vardumper\IbexaMigrationBundle\Core\DefinitionParser\YamlDefinitionParser
+    kaliop_migration_bundle.definition_parser.json.class: vardumper\IbexaMigrationBundle\Core\DefinitionParser\JsonDefinitionParser
+    kaliop_migration_bundle.definition_parser.sql.class: vardumper\IbexaMigrationBundle\Core\DefinitionParser\SQLDefinitionParser
+    kaliop_migration_bundle.definition_parser.php.class: vardumper\IbexaMigrationBundle\Core\DefinitionParser\PHPDefinitionParser
 
-    kaliop_migration_bundle.context_handler.class: Kaliop\IbexaMigrationBundle\Core\ContextHandler
+    kaliop_migration_bundle.context_handler.class: vardumper\IbexaMigrationBundle\Core\ContextHandler
 
-    kaliop_migration_bundle.storage_handler.database.class: Kaliop\IbexaMigrationBundle\Core\StorageHandler\Database\Migration
-    kaliop_migration_bundle.context_storage_handler.database.class: Kaliop\IbexaMigrationBundle\Core\StorageHandler\Database\Context
+    kaliop_migration_bundle.storage_handler.database.class: vardumper\IbexaMigrationBundle\Core\StorageHandler\Database\Migration
+    kaliop_migration_bundle.context_storage_handler.database.class: vardumper\IbexaMigrationBundle\Core\StorageHandler\Database\Context
 
-    kaliop_migration_bundle.executor.file.class: Kaliop\IbexaMigrationBundle\Core\Executor\FileExecutor
-    kaliop_migration_bundle.executor.http.class: Kaliop\IbexaMigrationBundle\Core\Executor\HTTPExecutor
-    kaliop_migration_bundle.executor.loop.class: Kaliop\IbexaMigrationBundle\Core\Executor\LoopExecutor
-    kaliop_migration_bundle.executor.migration.class: Kaliop\IbexaMigrationBundle\Core\Executor\MigrationExecutor
-    kaliop_migration_bundle.executor.migration_definition.class: Kaliop\IbexaMigrationBundle\Core\Executor\MigrationDefinitionExecutor
-    kaliop_migration_bundle.executor.php.class: Kaliop\IbexaMigrationBundle\Core\Executor\PHPExecutor
-    kaliop_migration_bundle.executor.process.class: Kaliop\IbexaMigrationBundle\Core\Executor\ProcessExecutor
-    kaliop_migration_bundle.executor.service.class: Kaliop\IbexaMigrationBundle\Core\Executor\ServiceExecutor
-    kaliop_migration_bundle.executor.sql.class: Kaliop\IbexaMigrationBundle\Core\Executor\SQLExecutor
-    kaliop_migration_bundle.executor.reference.class: Kaliop\IbexaMigrationBundle\Core\Executor\ReferenceExecutor
-    kaliop_migration_bundle.executor.repository.class: Kaliop\IbexaMigrationBundle\Core\Executor\RepositoryExecutor
+    kaliop_migration_bundle.executor.file.class: vardumper\IbexaMigrationBundle\Core\Executor\FileExecutor
+    kaliop_migration_bundle.executor.http.class: vardumper\IbexaMigrationBundle\Core\Executor\HTTPExecutor
+    kaliop_migration_bundle.executor.loop.class: vardumper\IbexaMigrationBundle\Core\Executor\LoopExecutor
+    kaliop_migration_bundle.executor.migration.class: vardumper\IbexaMigrationBundle\Core\Executor\MigrationExecutor
+    kaliop_migration_bundle.executor.migration_definition.class: vardumper\IbexaMigrationBundle\Core\Executor\MigrationDefinitionExecutor
+    kaliop_migration_bundle.executor.php.class: vardumper\IbexaMigrationBundle\Core\Executor\PHPExecutor
+    kaliop_migration_bundle.executor.process.class: vardumper\IbexaMigrationBundle\Core\Executor\ProcessExecutor
+    kaliop_migration_bundle.executor.service.class: vardumper\IbexaMigrationBundle\Core\Executor\ServiceExecutor
+    kaliop_migration_bundle.executor.sql.class: vardumper\IbexaMigrationBundle\Core\Executor\SQLExecutor
+    kaliop_migration_bundle.executor.reference.class: vardumper\IbexaMigrationBundle\Core\Executor\ReferenceExecutor
+    kaliop_migration_bundle.executor.repository.class: vardumper\IbexaMigrationBundle\Core\Executor\RepositoryExecutor
 
-    kaliop_migration_bundle.executor.content_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\ContentManager
-    kaliop_migration_bundle.executor.content_version_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\ContentVersionManager
-    kaliop_migration_bundle.executor.content_type_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\ContentTypeManager
-    kaliop_migration_bundle.executor.content_type_group_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\ContentTypeGroupManager
-    kaliop_migration_bundle.executor.language_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\LanguageManager
-    kaliop_migration_bundle.executor.location_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\LocationManager
-    kaliop_migration_bundle.executor.object_state_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\ObjectStateManager
-    kaliop_migration_bundle.executor.object_state_group_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\ObjectStateGroupManager
-    kaliop_migration_bundle.executor.role_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\RoleManager
-    kaliop_migration_bundle.executor.section_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\SectionManager
-    kaliop_migration_bundle.executor.tag_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\TagManager
-    kaliop_migration_bundle.executor.trash_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\TrashManager
-    kaliop_migration_bundle.executor.user_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\UserManager
-    kaliop_migration_bundle.executor.url_alias.class: Kaliop\IbexaMigrationBundle\Core\Executor\UrlAliasManager
-    kaliop_migration_bundle.executor.url_wildcard.class: Kaliop\IbexaMigrationBundle\Core\Executor\UrlWildcardManager
-    kaliop_migration_bundle.executor.user_group_manager.class: Kaliop\IbexaMigrationBundle\Core\Executor\UserGroupManager
+    kaliop_migration_bundle.executor.content_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\ContentManager
+    kaliop_migration_bundle.executor.content_version_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\ContentVersionManager
+    kaliop_migration_bundle.executor.content_type_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\ContentTypeManager
+    kaliop_migration_bundle.executor.content_type_group_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\ContentTypeGroupManager
+    kaliop_migration_bundle.executor.language_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\LanguageManager
+    kaliop_migration_bundle.executor.location_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\LocationManager
+    kaliop_migration_bundle.executor.object_state_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\ObjectStateManager
+    kaliop_migration_bundle.executor.object_state_group_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\ObjectStateGroupManager
+    kaliop_migration_bundle.executor.role_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\RoleManager
+    kaliop_migration_bundle.executor.section_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\SectionManager
+    kaliop_migration_bundle.executor.tag_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\TagManager
+    kaliop_migration_bundle.executor.trash_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\TrashManager
+    kaliop_migration_bundle.executor.user_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\UserManager
+    kaliop_migration_bundle.executor.url_alias.class: vardumper\IbexaMigrationBundle\Core\Executor\UrlAliasManager
+    kaliop_migration_bundle.executor.url_wildcard.class: vardumper\IbexaMigrationBundle\Core\Executor\UrlWildcardManager
+    kaliop_migration_bundle.executor.user_group_manager.class: vardumper\IbexaMigrationBundle\Core\Executor\UserGroupManager
 
-    kaliop_migration_bundle.content_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\ContentMatcherDirectLoad
-    kaliop_migration_bundle.content_type_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\ContentTypeMatcher
-    kaliop_migration_bundle.content_type_group_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\ContentTypeGroupMatcher
-    kaliop_migration_bundle.content_version_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\ContentVersionMatcher
-    kaliop_migration_bundle.language_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\LanguageMatcher
-    kaliop_migration_bundle.location_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\LocationMatcherDirectLoad
-    kaliop_migration_bundle.object_state_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\ObjectStateMatcher
-    kaliop_migration_bundle.object_state_group_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\ObjectStateGroupMatcher
-    kaliop_migration_bundle.reference_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\ReferenceMatcher
-    kaliop_migration_bundle.role_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\RoleMatcher
-    kaliop_migration_bundle.section_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\SectionMatcher
-    kaliop_migration_bundle.tag_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\TagMatcher
-    kaliop_migration_bundle.trash_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\TrashMatcher
-    kaliop_migration_bundle.url_alias_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\UrlAliasMatcher
-    kaliop_migration_bundle.url_wildcard_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\UrlWildcardMatcher
-    kaliop_migration_bundle.user_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\UserMatcher
-    kaliop_migration_bundle.user_group_matcher.class: Kaliop\IbexaMigrationBundle\Core\Matcher\UserGroupMatcher
+    kaliop_migration_bundle.content_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\ContentMatcherDirectLoad
+    kaliop_migration_bundle.content_type_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\ContentTypeMatcher
+    kaliop_migration_bundle.content_type_group_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\ContentTypeGroupMatcher
+    kaliop_migration_bundle.content_version_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\ContentVersionMatcher
+    kaliop_migration_bundle.language_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\LanguageMatcher
+    kaliop_migration_bundle.location_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\LocationMatcherDirectLoad
+    kaliop_migration_bundle.object_state_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\ObjectStateMatcher
+    kaliop_migration_bundle.object_state_group_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\ObjectStateGroupMatcher
+    kaliop_migration_bundle.reference_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\ReferenceMatcher
+    kaliop_migration_bundle.role_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\RoleMatcher
+    kaliop_migration_bundle.section_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\SectionMatcher
+    kaliop_migration_bundle.tag_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\TagMatcher
+    kaliop_migration_bundle.trash_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\TrashMatcher
+    kaliop_migration_bundle.url_alias_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\UrlAliasMatcher
+    kaliop_migration_bundle.url_wildcard_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\UrlWildcardMatcher
+    kaliop_migration_bundle.user_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\UserMatcher
+    kaliop_migration_bundle.user_group_matcher.class: vardumper\IbexaMigrationBundle\Core\Matcher\UserGroupMatcher
 
-    kaliop_migration_bundle.complex_field_manager.class: Kaliop\IbexaMigrationBundle\Core\FieldHandlerManager
-    kaliop_migration_bundle.complex_field.ibexa_author.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaAuthor
-    kaliop_migration_bundle.complex_field.ibexa_binaryfile.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaBinaryFile
-    kaliop_migration_bundle.complex_field.ibexa_boolean.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaBoolean
-    kaliop_migration_bundle.complex_field.country.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaCountry
-    kaliop_migration_bundle.complex_field.ibexa_date.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaDate
-    kaliop_migration_bundle.complex_field.ibexa_datetime.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaDateAndTime
-    kaliop_migration_bundle.complex_field.ibexa_image.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaImage
-    kaliop_migration_bundle.complex_field.ibexa_matrix.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaMatrix
-    kaliop_migration_bundle.complex_field.ibexa_media.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaMedia
-    kaliop_migration_bundle.complex_field.ibexa_landing_page.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaLandingPage
-    #kaliop_migration_bundle.complex_field.ezpage.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\EzPage
-    kaliop_migration_bundle.complex_field.ezrelation.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaRelation
-    kaliop_migration_bundle.complex_field.ezrelationlist.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaRelationList
-    kaliop_migration_bundle.complex_field.ibexa_richtext.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaRichText
-    kaliop_migration_bundle.complex_field.ibexa_selection.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaSelection
-    kaliop_migration_bundle.complex_field.ibexa_image_asset.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaImageAsset
-    kaliop_migration_bundle.complex_field.ezxmltext.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaXmlText
-    kaliop_migration_bundle.complex_field.eztags.class: Kaliop\IbexaMigrationBundle\Core\FieldHandler\IbexaTags
+    kaliop_migration_bundle.complex_field_manager.class: vardumper\IbexaMigrationBundle\Core\FieldHandlerManager
+    kaliop_migration_bundle.complex_field.ibexa_author.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaAuthor
+    kaliop_migration_bundle.complex_field.ibexa_binaryfile.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaBinaryFile
+    kaliop_migration_bundle.complex_field.ibexa_boolean.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaBoolean
+    kaliop_migration_bundle.complex_field.country.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaCountry
+    kaliop_migration_bundle.complex_field.ibexa_date.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaDate
+    kaliop_migration_bundle.complex_field.ibexa_datetime.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaDateAndTime
+    kaliop_migration_bundle.complex_field.ibexa_image.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaImage
+    kaliop_migration_bundle.complex_field.ibexa_matrix.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaMatrix
+    kaliop_migration_bundle.complex_field.ibexa_media.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaMedia
+    kaliop_migration_bundle.complex_field.ibexa_landing_page.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaLandingPage
+    #kaliop_migration_bundle.complex_field.ezpage.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\EzPage
+    kaliop_migration_bundle.complex_field.ezrelation.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaRelation
+    kaliop_migration_bundle.complex_field.ezrelationlist.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaRelationList
+    kaliop_migration_bundle.complex_field.ibexa_richtext.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaRichText
+    kaliop_migration_bundle.complex_field.ibexa_selection.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaSelection
+    kaliop_migration_bundle.complex_field.ibexa_image_asset.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaImageAsset
+    kaliop_migration_bundle.complex_field.ezxmltext.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaXmlText
+    kaliop_migration_bundle.complex_field.eztags.class: vardumper\IbexaMigrationBundle\Core\FieldHandler\IbexaTags
 
-    kaliop_migration_bundle.reference_resolver.chain.class: Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\ChainResolver
-    kaliop_migration_bundle.reference_resolver.chain_prefix.class: Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\ChainPrefixResolver
-    kaliop_migration_bundle.reference_resolver.customreference.class: Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\CustomReferenceResolver
-    kaliop_migration_bundle.reference_resolver.content.class: Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\ContentResolver
-    kaliop_migration_bundle.reference_resolver.expression.class: Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\ExpressionResolver
-    kaliop_migration_bundle.reference_resolver.location.class: Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\LocationResolver
-    kaliop_migration_bundle.reference_resolver.loop.class: Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\LoopResolver
-    kaliop_migration_bundle.reference_resolver.tag.class: Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\TagResolver
+    kaliop_migration_bundle.reference_resolver.chain.class: vardumper\IbexaMigrationBundle\Core\ReferenceResolver\ChainResolver
+    kaliop_migration_bundle.reference_resolver.chain_prefix.class: vardumper\IbexaMigrationBundle\Core\ReferenceResolver\ChainPrefixResolver
+    kaliop_migration_bundle.reference_resolver.customreference.class: vardumper\IbexaMigrationBundle\Core\ReferenceResolver\CustomReferenceResolver
+    kaliop_migration_bundle.reference_resolver.content.class: vardumper\IbexaMigrationBundle\Core\ReferenceResolver\ContentResolver
+    kaliop_migration_bundle.reference_resolver.expression.class: vardumper\IbexaMigrationBundle\Core\ReferenceResolver\ExpressionResolver
+    kaliop_migration_bundle.reference_resolver.location.class: vardumper\IbexaMigrationBundle\Core\ReferenceResolver\LocationResolver
+    kaliop_migration_bundle.reference_resolver.loop.class: vardumper\IbexaMigrationBundle\Core\ReferenceResolver\LoopResolver
+    kaliop_migration_bundle.reference_resolver.tag.class: vardumper\IbexaMigrationBundle\Core\ReferenceResolver\TagResolver
 
-    kaliop_migration_bundle.helper.limitation_converter.class: Kaliop\IbexaMigrationBundle\Core\Helper\LimitationConverter
-    kaliop_migration_bundle.helper.sort_converter.class: Kaliop\IbexaMigrationBundle\Core\Helper\SortConverter
-    kaliop_migration_bundle.helper.console_io.class: Kaliop\IbexaMigrationBundle\Core\Helper\ConsoleIO
-    kaliop_migration_bundle.helper.config.resolver: Kaliop\IbexaMigrationBundle\Core\Helper\ConfigResolver
+    kaliop_migration_bundle.helper.limitation_converter.class: vardumper\IbexaMigrationBundle\Core\Helper\LimitationConverter
+    kaliop_migration_bundle.helper.sort_converter.class: vardumper\IbexaMigrationBundle\Core\Helper\SortConverter
+    kaliop_migration_bundle.helper.console_io.class: vardumper\IbexaMigrationBundle\Core\Helper\ConsoleIO
+    kaliop_migration_bundle.helper.config.resolver: vardumper\IbexaMigrationBundle\Core\Helper\ConfigResolver
 
-    kaliop_migration_bundle.step_executed_listener.tracing.class: Kaliop\IbexaMigrationBundle\Core\EventListener\TracingStepExecutedListener
+    kaliop_migration_bundle.step_executed_listener.tracing.class: vardumper\IbexaMigrationBundle\Core\EventListener\TracingStepExecutedListener
 
 services:
 
@@ -915,16 +915,16 @@ services:
             - '@ibexa.config.resolver'
             - '@service_container'
 
-    Kaliop\IbexaMigrationBundle\Command\:
+    vardumper\IbexaMigrationBundle\Command\:
         resource: '../../Command'
         autowire: true
         autoconfigure: true
 
     ### Aliases
 
-    Kaliop\IbexaMigrationBundle\API\ConfigResolverInterface: '@kaliop_migration_bundle.helper.config.resolver'
-    Kaliop\IbexaMigrationBundle\Core\MigrationService: '@kaliop_migration_bundle.migration_service'
-    Kaliop\IbexaMigrationBundle\Core\EventListener\TracingStepExecutedListener: '@kaliop_migration_bundle.step_executed_listener.tracing'
-    Kaliop\IbexaMigrationBundle\Core\Loader\FilesystemRecursive: '@kaliop_migration_bundle.loader.filesystem_recursive'
-    Kaliop\IbexaMigrationBundle\API\ReferenceBagInterface: '@kaliop_migration_bundle.reference_resolver.customreference'
-    Kaliop\IbexaMigrationBundle\API\ReferenceResolverBagInterface: '@kaliop_migration_bundle.reference_resolver.customreference'
+    vardumper\IbexaMigrationBundle\API\ConfigResolverInterface: '@kaliop_migration_bundle.helper.config.resolver'
+    vardumper\IbexaMigrationBundle\Core\MigrationService: '@kaliop_migration_bundle.migration_service'
+    vardumper\IbexaMigrationBundle\Core\EventListener\TracingStepExecutedListener: '@kaliop_migration_bundle.step_executed_listener.tracing'
+    vardumper\IbexaMigrationBundle\Core\Loader\FilesystemRecursive: '@kaliop_migration_bundle.loader.filesystem_recursive'
+    vardumper\IbexaMigrationBundle\API\ReferenceBagInterface: '@kaliop_migration_bundle.reference_resolver.customreference'
+    vardumper\IbexaMigrationBundle\API\ReferenceResolverBagInterface: '@kaliop_migration_bundle.reference_resolver.customreference'

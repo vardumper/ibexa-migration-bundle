@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\ReferenceResolver;
+namespace vardumper\IbexaMigrationBundle\Core\ReferenceResolver;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
 
 /**
  * A class which eases creating reference resolvers based on prefix strings.

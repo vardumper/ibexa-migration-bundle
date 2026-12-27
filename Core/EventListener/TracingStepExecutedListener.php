@@ -1,12 +1,12 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\EventListener;
+namespace vardumper\IbexaMigrationBundle\Core\EventListener;
 
-use Kaliop\IbexaMigrationBundle\API\Event\BeforeStepExecutionEvent;
-use Kaliop\IbexaMigrationBundle\API\Event\StepExecutedEvent;
-use Kaliop\IbexaMigrationBundle\API\Event\MigrationAbortedEvent;
-use Kaliop\IbexaMigrationBundle\API\Event\MigrationSuspendedEvent;
-use Kaliop\IbexaMigrationBundle\API\Collection\AbstractCollection;
+use vardumper\IbexaMigrationBundle\API\Event\BeforeStepExecutionEvent;
+use vardumper\IbexaMigrationBundle\API\Event\StepExecutedEvent;
+use vardumper\IbexaMigrationBundle\API\Event\MigrationAbortedEvent;
+use vardumper\IbexaMigrationBundle\API\Event\MigrationSuspendedEvent;
+use vardumper\IbexaMigrationBundle\API\Collection\AbstractCollection;
 
 use Symfony\Component\Console\Output\OutputInterface;
 

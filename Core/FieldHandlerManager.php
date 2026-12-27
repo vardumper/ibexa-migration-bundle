@@ -1,12 +1,12 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core;
+namespace vardumper\IbexaMigrationBundle\Core;
 
 use Ibexa\Contracts\Core\Repository\FieldTypeService;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\FieldValueImporterInterface;
-use Kaliop\IbexaMigrationBundle\API\FieldDefinitionConverterInterface;
-use Kaliop\IbexaMigrationBundle\API\FieldValueConverterInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\FieldValueImporterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldDefinitionConverterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldValueConverterInterface;
 
 class FieldHandlerManager
 {

@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core;
+namespace vardumper\IbexaMigrationBundle\Core;
 
-use Kaliop\IbexaMigrationBundle\API\ContextStorageHandlerInterface;
-use Kaliop\IbexaMigrationBundle\API\ContextProviderInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\ContextStorageHandlerInterface;
+use vardumper\IbexaMigrationBundle\API\ContextProviderInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
 
 /**
  * Takes care of storing / restoring all necessary migration execution context information, acting as a "multiplexer":

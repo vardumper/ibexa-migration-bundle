@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
 use Ibexa\Core\FieldType\BinaryFile\Value as BinaryFileValue;
-use Kaliop\IbexaMigrationBundle\API\FieldValueConverterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldValueConverterInterface;
 
 class IbexaBinaryFile extends FileFieldHandler implements FieldValueConverterInterface
 {

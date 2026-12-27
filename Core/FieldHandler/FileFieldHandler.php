@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
 use Ibexa\Core\IO\UrlDecorator;
 

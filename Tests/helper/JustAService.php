@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Tests\helper;
+namespace vardumper\IbexaMigrationBundle\Tests\helper;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
 
 class JustAService
 {

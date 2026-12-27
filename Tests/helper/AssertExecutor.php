@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Tests\helper;
+namespace vardumper\IbexaMigrationBundle\Tests\helper;
 
-use Kaliop\IbexaMigrationBundle\Core\Executor\AbstractExecutor;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\Core\Executor\AbstractExecutor;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverInterface;
 
 class AssertExecutor extends AbstractExecutor
 {

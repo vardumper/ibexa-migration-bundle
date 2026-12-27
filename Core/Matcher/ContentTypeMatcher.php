@@ -1,12 +1,12 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
-use Kaliop\IbexaMigrationBundle\API\Collection\ContentTypeCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
-use Kaliop\IbexaMigrationBundle\API\KeyMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Collection\ContentTypeCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\KeyMatcherInterface;
 
 /**
  * Note: disallowing matches by remote_id allows us to implement KeyMatcherInterface without the risk of users getting

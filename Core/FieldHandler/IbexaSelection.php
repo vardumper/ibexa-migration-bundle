@@ -1,12 +1,12 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Core\FieldType\Selection\Value as SelectionValue;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\FieldValueImporterInterface;
-use Kaliop\IbexaMigrationBundle\API\FieldDefinitionConverterInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\FieldValueImporterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldDefinitionConverterInterface;
 
 class IbexaSelection extends AbstractFieldHandler implements FieldValueImporterInterface, FieldDefinitionConverterInterface
 {

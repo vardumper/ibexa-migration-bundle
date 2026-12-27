@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
 use Ibexa\Core\FieldType\Image\Value as ImageValue;
-use Kaliop\IbexaMigrationBundle\API\FieldValueConverterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldValueConverterInterface;
 
 class IbexaImage extends FileFieldHandler implements FieldValueConverterInterface
 {

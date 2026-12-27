@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Helper;
+namespace vardumper\IbexaMigrationBundle\Core\Helper;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
 
 class SortConverter
 {

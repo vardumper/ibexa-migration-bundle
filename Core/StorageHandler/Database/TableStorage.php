@@ -1,11 +1,11 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\StorageHandler\Database;
+namespace vardumper\IbexaMigrationBundle\Core\StorageHandler\Database;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Exception as QueryException;
-use Kaliop\IbexaMigrationBundle\API\ConfigResolverInterface;
+use vardumper\IbexaMigrationBundle\API\ConfigResolverInterface;
 
 abstract class TableStorage
 {
@@ -76,7 +76,7 @@ abstract class TableStorage
     protected function tableExist($tableName)
     {
         /** @var \Doctrine\DBAL\Schema\AbstractSchemaManager $sm */
-        $sm = $this->getConnection()->getSchemaManager();
+        $sm = $this->getConnection()->createSchemaManager();
         foreach ($sm->listTables() as $table) {
             if ($table->getName() == $tableName) {
                 return true;

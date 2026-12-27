@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Collection;
+namespace vardumper\IbexaMigrationBundle\API\Collection;
 
 /**
  * @todo add phpdoc to suggest typehinting
@@ -8,5 +8,5 @@ namespace Kaliop\IbexaMigrationBundle\API\Collection;
  */
 class MigrationDefinitionCollection extends AbstractCollection
 {
-    protected $allowedClass = 'Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition';
+    protected $allowedClass = 'vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition';
 }

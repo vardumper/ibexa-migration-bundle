@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\StorageHandler\Database;
+namespace vardumper\IbexaMigrationBundle\Core\StorageHandler\Database;
 
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Schema\Schema;
-use Kaliop\IbexaMigrationBundle\API\ContextStorageHandlerInterface;
+use vardumper\IbexaMigrationBundle\API\ContextStorageHandlerInterface;
 
 class Context extends TableStorage implements ContextStorageHandlerInterface
 {
@@ -108,8 +108,8 @@ class Context extends TableStorage implements ContextStorageHandlerInterface
     public function createTable()
     {
         /** @var \Doctrine\DBAL\Schema\AbstractSchemaManager $sm */
-        $sm = $this->connection->getSchemaManager();
-        $dbPlatform = $sm->getDatabasePlatform();
+        $sm = $this->connection->createSchemaManager();
+        $dbPlatform = $this->connection->getDatabasePlatform();
 
         $schema = new Schema();
 

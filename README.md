@@ -273,7 +273,7 @@ In order to act on those events, you will need to declare tagged services, such 
 
 and the corresponding php class:
 
-    use Kaliop\IbexaMigrationBundle\API\Event\StepExecutedEvent;
+    use vardumper\IbexaMigrationBundle\API\Event\StepExecutedEvent;
 
     class StepExecutedListener
     {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Collection;
+namespace vardumper\IbexaMigrationBundle\API\Collection;
 
 /**
  * @todo add phpdoc to suggest typehinting

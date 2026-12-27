@@ -1,14 +1,14 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\ReferenceResolver;
+namespace vardumper\IbexaMigrationBundle\Core\ReferenceResolver;
 
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\ReferenceBagInterface;
-use Kaliop\IbexaMigrationBundle\API\EmbeddedReferenceResolverBagInterface;
-use Kaliop\IbexaMigrationBundle\API\EnumerableReferenceResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\EmbeddedReferenceResolverInterface;
-//use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\Exception\ReferenceUnresolvedException;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\API\ReferenceBagInterface;
+use vardumper\IbexaMigrationBundle\API\EmbeddedReferenceResolverBagInterface;
+use vardumper\IbexaMigrationBundle\API\EnumerableReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\API\EmbeddedReferenceResolverInterface;
+//use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\Exception\ReferenceUnresolvedException;
 
 /**
  * @todo allow to tweak the algorithm used to resolve references:

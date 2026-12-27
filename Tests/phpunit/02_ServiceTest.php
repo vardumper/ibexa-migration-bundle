@@ -2,10 +2,10 @@
 
 include_once(__DIR__.'/CommandExecutingTest.php');
 
-use Kaliop\IbexaMigrationBundle\API\ExecutorInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\API\ExecutorInterface;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
 
 /**
  * Tests usage of kaliop_migration_bundle.migration_service outside console commands

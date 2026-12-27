@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API;
+namespace vardumper\IbexaMigrationBundle\API;
 
 /**
  * Interface for all classes dealing with the conversion of field values from hash representation to repo values

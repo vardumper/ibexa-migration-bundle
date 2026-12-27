@@ -1,11 +1,11 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
-use Kaliop\IbexaMigrationBundle\API\FieldValueImporterInterface;
-use Kaliop\IbexaMigrationBundle\API\EmbeddedReferenceResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\API\FieldValueImporterInterface;
+use vardumper\IbexaMigrationBundle\API\EmbeddedReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverInterface;
 
 class IbexaRichText extends AbstractFieldHandler implements FieldValueImporterInterface
 {

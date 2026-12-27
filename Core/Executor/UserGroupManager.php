@@ -1,14 +1,14 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\User\UserGroup;
-use Kaliop\IbexaMigrationBundle\API\Collection\UserGroupCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\RoleMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\SectionMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\UserGroupMatcher;
+use vardumper\IbexaMigrationBundle\API\Collection\UserGroupCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\Core\Matcher\RoleMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\SectionMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\UserGroupMatcher;
 
 /**
  * Handles user-group migrations.

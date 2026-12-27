@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Tests\helper;
+namespace vardumper\IbexaMigrationBundle\Tests\helper;
 
-use Kaliop\IbexaMigrationBundle\API\Event\BeforeStepExecutionEvent;
+use vardumper\IbexaMigrationBundle\API\Event\BeforeStepExecutionEvent;
 
 class BeforeStepExecutionListener
 {

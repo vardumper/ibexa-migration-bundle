@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationStepSkippedException;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationStepSkippedException;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 
 trait IgnorableStepExecutorTrait
 {

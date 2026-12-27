@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Version 4.0.0
+
+### Changed
+
+* Ported to Ibexa 6.0: PHP `^8.5`, Symfony `^8.1`, Doctrine DBAL `^4.0`.
+* Renamed package to `vardumper/ibexa-migration-bundle` and namespace to
+  `vardumper\IbexaMigrationBundle`; bundle class is now
+  `IbexaMigrationBundle` (command name `kaliop:migration:*` unchanged).
+* PHPUnit upgraded to `^12.0`.
+
 ## Version 3.2.1
 
 ### Fixed
@@ -34,14 +44,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 To upgrade to the 3.0.0 version :
 
-* Remove the old bundle declaration from `config/bundles.php` (e.g. `Kaliop\IbexaMigrationBundle\IbexaMigrationBundle::class => ['all' => true]`).
+* Remove the old bundle declaration from `config/bundles.php` (e.g. `vardumper\IbexaMigrationBundle\IbexaMigrationBundle::class => ['all' => true]`).
 * Update the bundle with composer : `composer require mrk-te/ibexa-migration-bundle2:^3.0`.
-* Ensure the bundle is declared with his new name in `config/bundles.php` (e.g. `Kaliop\IbexaMigrationBundle\KaliopMigrationBundle::class => ['all' => true]`).
+* Ensure the bundle is declared with his new name in `config/bundles.php` (e.g. `vardumper\IbexaMigrationBundle\IbexaMigrationBundle::class => ['all' => true]`).
 * Optionnally, rename the `src/MigrationsDefinitions` folder to `src/KaliopMigrations`.
 
 ### Changed
 
-* Rename `IbexaMigrationBundle` to `KaliopMigrationBundle` to avoid conflicts with official ibexa/migrations (#8).
+* Rename `IbexaMigrationBundle` to `IbexaMigrationBundle` to avoid conflicts with official ibexa/migrations (#8).
 * Rename all elements prefixed with `ibexa_migration*` to `kaliop_migration*` to avoid ambiguity (#8).
 * Rename `MigrationsDefinitions` to `KaliopMigrations` to avoid ambiguity (#8).
 
@@ -60,7 +70,7 @@ To upgrade to the 3.0.0 version :
 
 * Changed: Rename classes prefixed with `Ez*` to `Ibexa*`
 * Changed: Update namespace `\EzSystems\EzPlatformMatrixFieldtype\` to `\Ibexa\FieldTypeMatrix\`
-* Changed: Update \Kaliop\IbexaMigrationBundle\Core\Process\Process to Symfony 7
+* Changed: Update \vardumper\IbexaMigrationBundle\Core\Process\Process to Symfony 7
 * Changed: Update Doctrine\DBAL calls to Symfony 7
 * Changed: PHPParser instanciation
 * Changed: Rename `ez_lock` to `ibexa_lock`

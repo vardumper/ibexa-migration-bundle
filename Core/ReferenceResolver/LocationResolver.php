@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\ReferenceResolver;
+namespace vardumper\IbexaMigrationBundle\Core\ReferenceResolver;
 
-use Kaliop\IbexaMigrationBundle\Core\Matcher\LocationMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\LocationMatcher;
 
 /**
  * Handles references to locations. At the moment: supports remote Ids.

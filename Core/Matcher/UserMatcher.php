@@ -1,14 +1,14 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Core\Base\Exceptions\NotFoundException as CoreNotFoundException;
 use Ibexa\Contracts\Core\Repository\Values\User\User;
-use Kaliop\IbexaMigrationBundle\API\Collection\UserCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
-use Kaliop\IbexaMigrationBundle\API\KeyMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Collection\UserCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\KeyMatcherInterface;
 
 class UserMatcher extends RepositoryMatcher implements KeyMatcherInterface
 {

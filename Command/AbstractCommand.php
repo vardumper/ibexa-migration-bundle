@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Command;
+namespace vardumper\IbexaMigrationBundle\Command;
 
-use Kaliop\IbexaMigrationBundle\Core\MigrationService;
+use vardumper\IbexaMigrationBundle\Core\MigrationService;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Output\ConsoleOutputInterface;

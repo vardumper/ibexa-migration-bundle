@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\ReferenceResolver;
+namespace vardumper\IbexaMigrationBundle\Core\ReferenceResolver;
 
 /**
  * Used to turn regexp-based matchers (which do match whole strings) into embedded-matchers (used to match parts of strings).

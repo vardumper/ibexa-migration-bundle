@@ -1,15 +1,15 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException ;
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\VersionInfo;
-use Kaliop\IbexaMigrationBundle\API\MatcherInterface;
-use Kaliop\IbexaMigrationBundle\API\Collection\VersionInfoCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\MatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Collection\VersionInfoCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
 
 class ContentVersionMatcher extends RepositoryMatcher implements MatcherInterface
 {

@@ -1,11 +1,11 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\ReferenceResolver;
+namespace vardumper\IbexaMigrationBundle\Core\ReferenceResolver;
 
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverBagInterface;
-use Kaliop\IbexaMigrationBundle\API\EnumerableReferenceResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\ContextProviderInterface;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverBagInterface;
+use vardumper\IbexaMigrationBundle\API\EnumerableReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\ContextProviderInterface;
 
 /**
  * Handle 'any' references by letting the developer store them and retrieve them afterwards

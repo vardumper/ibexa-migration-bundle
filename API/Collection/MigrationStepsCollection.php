@@ -1,11 +1,11 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Collection;
+namespace vardumper\IbexaMigrationBundle\API\Collection;
 
 /**
  * @todo add phpdoc to suggest typehinting
  */
 class MigrationStepsCollection extends AbstractCollection
 {
-    protected $allowedClass = 'Kaliop\IbexaMigrationBundle\API\Value\MigrationStep';
+    protected $allowedClass = 'vardumper\IbexaMigrationBundle\API\Value\MigrationStep';
 }

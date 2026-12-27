@@ -1,21 +1,21 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
-use Kaliop\IbexaMigrationBundle\API\Collection\ContentTypeCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\MigrationGeneratorInterface;
-use Kaliop\IbexaMigrationBundle\API\EnumerableMatcherInterface;
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverInterface;
-use Kaliop\IbexaMigrationBundle\Core\Helper\SortConverter;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ContentTypeMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ContentTypeGroupMatcher;
-use Kaliop\IbexaMigrationBundle\Core\FieldHandlerManager;
+use vardumper\IbexaMigrationBundle\API\Collection\ContentTypeCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\MigrationGeneratorInterface;
+use vardumper\IbexaMigrationBundle\API\EnumerableMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverInterface;
+use vardumper\IbexaMigrationBundle\Core\Helper\SortConverter;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ContentTypeMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ContentTypeGroupMatcher;
+use vardumper\IbexaMigrationBundle\Core\FieldHandlerManager;
 use JmesPath\Env as JmesPath;
 
 /**

@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Value;
+namespace vardumper\IbexaMigrationBundle\API\Value;
 
-use Kaliop\IbexaMigrationBundle\API\Collection\MigrationStepsCollection;
+use vardumper\IbexaMigrationBundle\API\Collection\MigrationStepsCollection;
 
 /**
  * @property-read string $name

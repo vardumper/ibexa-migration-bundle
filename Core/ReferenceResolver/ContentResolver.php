@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\ReferenceResolver;
+namespace vardumper\IbexaMigrationBundle\Core\ReferenceResolver;
 
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ContentMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ContentMatcher;
 
 /**
  * Handles references to Contents. Supports remote Ids at the moment.

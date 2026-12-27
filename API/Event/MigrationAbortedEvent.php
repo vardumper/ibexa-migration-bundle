@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Event;
+namespace vardumper\IbexaMigrationBundle\API\Event;
 
 use Symfony\Contracts\EventDispatcher\Event;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
 
 class MigrationAbortedEvent extends Event
 {

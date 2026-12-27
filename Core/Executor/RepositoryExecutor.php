@@ -1,16 +1,16 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\User\UserReference;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
-use Kaliop\IbexaMigrationBundle\API\Collection\AbstractCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverBagInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
-use Kaliop\IbexaMigrationBundle\Core\AuthenticatedUserSetterTrait;
+use vardumper\IbexaMigrationBundle\API\Collection\AbstractCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverBagInterface;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\Core\AuthenticatedUserSetterTrait;
 
 /**
  * The core manager class that all migration action managers inherit from.
@@ -189,7 +189,7 @@ abstract class RepositoryExecutor extends AbstractExecutor
      *
      * @return \Ibexa\Contracts\Core\Repository\Values\User\UserReference previously logged-in user
      *
-     * @throws \Kaliop\IbexaMigrationBundle\API\Exception\InvalidUserAccountException
+     * @throws \vardumper\IbexaMigrationBundle\API\Exception\InvalidUserAccountException
      */
     protected function authenticateUserByContext(array $context): UserReference
     {

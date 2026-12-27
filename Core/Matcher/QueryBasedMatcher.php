@@ -1,15 +1,15 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\Operator;
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Core\QueryType\QueryTypeRegistry;
-use Kaliop\IbexaMigrationBundle\API\KeyMatcherInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidSortConditionsException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\KeyMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidSortConditionsException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
 use PhpParser\Node\Expr\Isset_;
 
 /**

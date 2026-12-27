@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Exception;
+namespace vardumper\IbexaMigrationBundle\API\Exception;
 
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
 
 /**
  * Throw this exception in any step to abort the migration and mark it as finished in either DONE or SKIPPED status

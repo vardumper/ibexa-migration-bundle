@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\ReferenceResolverBagInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\ReferenceResolverBagInterface;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class ServiceExecutor extends BasePHPExecutor

@@ -1,12 +1,12 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Helper;
+namespace vardumper\IbexaMigrationBundle\Core\Helper;
 
 use Ibexa\Contracts\Core\Repository\Values\User\Limitation;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\LocationMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\SectionMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ContentTypeMatcher;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\Core\Matcher\LocationMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\SectionMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ContentTypeMatcher;
 
 class LimitationConverter
 {

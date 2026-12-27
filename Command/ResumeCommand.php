@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Command;
+namespace vardumper\IbexaMigrationBundle\Command;
 
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
-use Kaliop\IbexaMigrationBundle\Core\EventListener\TracingStepExecutedListener;
-use Kaliop\IbexaMigrationBundle\Core\MigrationService;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\Core\EventListener\TracingStepExecutedListener;
+use vardumper\IbexaMigrationBundle\Core\MigrationService;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;

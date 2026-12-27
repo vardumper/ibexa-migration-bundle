@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API;
+namespace vardumper\IbexaMigrationBundle\API;
 
 interface KeyMatcherInterface extends MatcherInterface
 {
@@ -10,8 +10,8 @@ interface KeyMatcherInterface extends MatcherInterface
      *
      * @param string|int $key
      * @return mixed
-     * @throws \Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException
-     * @throws \Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException
+     * @throws \vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException
+     * @throws \vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException
      */
     public function matchOneByKey($key);
 }

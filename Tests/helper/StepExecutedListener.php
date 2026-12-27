@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Tests\helper;
+namespace vardumper\IbexaMigrationBundle\Tests\helper;
 
-use Kaliop\IbexaMigrationBundle\API\Event\StepExecutedEvent;
-use Kaliop\IbexaMigrationBundle\API\Collection\AbstractCollection;
+use vardumper\IbexaMigrationBundle\API\Event\StepExecutedEvent;
+use vardumper\IbexaMigrationBundle\API\Collection\AbstractCollection;
 
 class StepExecutedListener
 {

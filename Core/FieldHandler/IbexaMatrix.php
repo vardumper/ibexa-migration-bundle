@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
-use Kaliop\IbexaMigrationBundle\API\FieldDefinitionConverterInterface;
-use Kaliop\IbexaMigrationBundle\API\FieldValueConverterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldDefinitionConverterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldValueConverterInterface;
 
 /**
  * @todo make fieldSettings independent from version of ibexa_matrix in use, by converting them from a common format

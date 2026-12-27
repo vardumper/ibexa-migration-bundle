@@ -1,10 +1,10 @@
 <?php
 
 use Doctrine\DBAL\Connection;
-use Kaliop\IbexaMigrationBundle\API\MigrationInterface;
+use vardumper\IbexaMigrationBundle\API\MigrationInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
 
 /**
  * Make paths of all executed migrations relative, if possible
@@ -34,7 +34,7 @@ class FixExecutedMigrationsPaths implements MigrationInterface
 
         $this->connection = $this->container->get('ibexa.persistence.connection');
 
-        /** @var \Kaliop\IbexaMigrationBundle\Core\Helper\ConsoleIO $io */
+        /** @var \vardumper\IbexaMigrationBundle\Core\Helper\ConsoleIO $io */
         $io = $this->container->get('kaliop_migration_bundle.helper.console_io');
         // NB: in theory this could be null!
         $output = $io->getOutput();
@@ -73,7 +73,7 @@ class FixExecutedMigrationsPaths implements MigrationInterface
     private function tableExist($tableName)
     {
         /** @var \Doctrine\DBAL\Schema\AbstractSchemaManager $sm */
-        $sm = $this->connection->getSchemaManager();
+        $sm = $this->connection->createSchemaManager();
         foreach ($sm->listTables() as $table) {
             if ($table->getName() == $tableName) {
                 return true;

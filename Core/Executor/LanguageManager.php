@@ -1,14 +1,14 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Language;
-use Kaliop\IbexaMigrationBundle\API\Collection\LanguageCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\MigrationGeneratorInterface;
-use Kaliop\IbexaMigrationBundle\API\EnumerableMatcherInterface;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\LanguageMatcher;
+use vardumper\IbexaMigrationBundle\API\Collection\LanguageCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\MigrationGeneratorInterface;
+use vardumper\IbexaMigrationBundle\API\EnumerableMatcherInterface;
+use vardumper\IbexaMigrationBundle\Core\Matcher\LanguageMatcher;
 
 /**
  * Handles language migrations.

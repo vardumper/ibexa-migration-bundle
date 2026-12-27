@@ -1,12 +1,12 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
 use eZ\Publish\API\Repository\Exceptions\NotFoundException;
 use eZ\Publish\API\Repository\Values\Content\UrlWildcard;
-use Kaliop\IbexaMigrationBundle\API\Collection\UrlWildcardCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
-use Kaliop\IbexaMigrationBundle\API\KeyMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Collection\UrlWildcardCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\KeyMatcherInterface;
 
 class UrlWildcardMatcher extends RepositoryMatcher implements KeyMatcherInterface
 {

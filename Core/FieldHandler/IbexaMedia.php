@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
 use Ibexa\Core\FieldType\Media\Value as MediaValue;
-use Kaliop\IbexaMigrationBundle\API\FieldValueConverterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldValueConverterInterface;
 
 class IbexaMedia extends FileFieldHandler implements FieldValueConverterInterface
 {

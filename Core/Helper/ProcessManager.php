@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Helper;
+namespace vardumper\IbexaMigrationBundle\Core\Helper;
 
 use Symfony\Component\Process\Process;
 

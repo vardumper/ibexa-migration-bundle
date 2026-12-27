@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Exception;
+namespace vardumper\IbexaMigrationBundle\API\Exception;
 
 class InvalidMatchConditionsException extends MigrationBundleException
 {

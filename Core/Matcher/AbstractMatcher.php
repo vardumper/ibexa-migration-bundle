@@ -1,11 +1,11 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
-use Kaliop\IbexaMigrationBundle\API\EnumerableMatcherInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
-use Kaliop\IbexaMigrationBundle\API\MatcherInterface;
+use vardumper\IbexaMigrationBundle\API\EnumerableMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\MatcherInterface;
 
 abstract class AbstractMatcher implements MatcherInterface, EnumerableMatcherInterface
 {
@@ -138,7 +138,7 @@ abstract class AbstractMatcher implements MatcherInterface, EnumerableMatcherInt
      * @param array $conditions
      * @param bool $tolerateMisses
      * @return array|\ArrayObject the keys must be a unique identifier of the matched entities
-     * @throws \Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException
+     * @throws \vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException
      */
     abstract public function match(array $conditions);
 }

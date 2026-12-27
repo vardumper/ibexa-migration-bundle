@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API;
+namespace vardumper\IbexaMigrationBundle\API;
 
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
 
 /**
  * Implemented by classes which have 'context' data that should be stored/restored when migrations are suspended

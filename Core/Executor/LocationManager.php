@@ -1,15 +1,15 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
-use Kaliop\IbexaMigrationBundle\API\Collection\ContentCollection;
-use Kaliop\IbexaMigrationBundle\API\Collection\LocationCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\ContentMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\LocationMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Helper\SortConverter;
+use vardumper\IbexaMigrationBundle\API\Collection\ContentCollection;
+use vardumper\IbexaMigrationBundle\API\Collection\LocationCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\Core\Matcher\ContentMatcher;
+use vardumper\IbexaMigrationBundle\Core\Matcher\LocationMatcher;
+use vardumper\IbexaMigrationBundle\Core\Helper\SortConverter;
 
 /**
  * Handles location migrations.

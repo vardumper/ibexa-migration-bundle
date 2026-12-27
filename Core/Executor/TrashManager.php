@@ -1,12 +1,12 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
-use Kaliop\IbexaMigrationBundle\API\Collection\LocationCollection;
-use Kaliop\IbexaMigrationBundle\API\Collection\TrashedItemCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\Core\Matcher\TrashMatcher;
-use Kaliop\IbexaMigrationBundle\Core\Helper\SortConverter;
+use vardumper\IbexaMigrationBundle\API\Collection\LocationCollection;
+use vardumper\IbexaMigrationBundle\API\Collection\TrashedItemCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\Core\Matcher\TrashMatcher;
+use vardumper\IbexaMigrationBundle\Core\Helper\SortConverter;
 
 /**
  * Handles trash migrations.

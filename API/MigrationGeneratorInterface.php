@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API;
+namespace vardumper\IbexaMigrationBundle\API;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
 
 /**
  * Interface that all migration definition handlers need to implement if they can generate a migration definition.

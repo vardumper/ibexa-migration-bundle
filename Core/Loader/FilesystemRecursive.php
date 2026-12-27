@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Loader;
+namespace vardumper\IbexaMigrationBundle\Core\Loader;
 
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
 
 /**
  * Similar to parent, except that, given a folder, we scan all of its subfolders

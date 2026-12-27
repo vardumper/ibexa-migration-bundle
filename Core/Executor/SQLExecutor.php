@@ -1,13 +1,13 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Executor;
+namespace vardumper\IbexaMigrationBundle\Core\Executor;
 
 use Doctrine\DBAL\Connection;
-use Kaliop\IbexaMigrationBundle\API\EmbeddedReferenceResolverBagInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\EmbeddedReferenceResolverBagInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationBundleException;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 
 /**
  * @property EmbeddedReferenceResolverBagInterface $referenceResolver
@@ -69,7 +69,7 @@ class SQLExecutor extends AbstractExecutor
     {
         $conn = $this->connection;
         // @see http://doctrine-orm.readthedocs.io/projects/doctrine-dbal/en/latest/reference/platforms.html
-        $dbType = strtolower(preg_replace('/([0-9]+|Platform)/', '', $conn->getDatabasePlatform()->getName()));
+        $dbType = strtolower(preg_replace('/([0-9]+|Platform)/', '', (new \ReflectionClass($conn->getDatabasePlatform()))->getShortName()));
 
         if (!isset($step->dsl[$dbType])) {
             throw new MigrationBundleException("Current database type '$dbType' is not supported by the SQL migration");
@@ -91,7 +91,7 @@ class SQLExecutor extends AbstractExecutor
     {
         $conn = $this->connection;
         // @see http://doctrine-orm.readthedocs.io/projects/doctrine-dbal/en/latest/reference/platforms.html
-        $dbType = strtolower(preg_replace('/([0-9]+|Platform)/', '', $conn->getDatabasePlatform()->getName()));
+        $dbType = strtolower(preg_replace('/([0-9]+|Platform)/', '', (new \ReflectionClass($conn->getDatabasePlatform()))->getShortName()));
 
         if (!isset($step->dsl[$dbType])) {
             throw new MigrationBundleException("Current database type '$dbType' is not supported by the SQL migration");

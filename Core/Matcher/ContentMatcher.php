@@ -1,17 +1,17 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\Matcher;
+namespace vardumper\IbexaMigrationBundle\Core\Matcher;
 
 use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotImplementedException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
-use Kaliop\IbexaMigrationBundle\API\Collection\ContentCollection;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidSortConditionsException;
-use Kaliop\IbexaMigrationBundle\API\SortingMatcherInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
+use vardumper\IbexaMigrationBundle\API\Collection\ContentCollection;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchConditionsException;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidSortConditionsException;
+use vardumper\IbexaMigrationBundle\API\SortingMatcherInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\InvalidMatchResultsNumberException;
 
 class ContentMatcher extends QueryBasedMatcher implements SortingMatcherInterface
 {

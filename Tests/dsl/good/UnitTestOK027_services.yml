@@ -31,7 +31,7 @@
     arguments:
         - 'abc'
     catch:
-        - '\Kaliop\IbexaMigrationBundle\API\Exception\MigrationAbortedException'
+        - '\vardumper\IbexaMigrationBundle\API\Exception\MigrationAbortedException'
     references:
          -
             identifier: result_ref2

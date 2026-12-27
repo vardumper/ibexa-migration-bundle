@@ -1,16 +1,16 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\DefinitionParser;
+namespace vardumper\IbexaMigrationBundle\Core\DefinitionParser;
 
-use Kaliop\IbexaMigrationBundle\API\DefinitionParserInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\DefinitionParserInterface;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 use PhpParser\Error;
 use PhpParser\ParserFactory;
 
 class PHPDefinitionParser implements DefinitionParserInterface
 {
-    protected $mandatoryInterface = 'Kaliop\IbexaMigrationBundle\API\MigrationInterface';
+    protected $mandatoryInterface = 'vardumper\IbexaMigrationBundle\API\MigrationInterface';
 
     /**
      * Tells whether the given file can be handled by this handler, by checking e.g. the suffix

@@ -2,11 +2,11 @@
 
 include_once(__DIR__.'/MigrationExecutingTest.php');
 
-use Kaliop\IbexaMigrationBundle\API\ExecutorInterface;
-use Kaliop\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
-use Kaliop\IbexaMigrationBundle\API\Value\Migration;
+use vardumper\IbexaMigrationBundle\API\ExecutorInterface;
+use vardumper\IbexaMigrationBundle\API\Exception\MigrationAbortedException;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Value\Migration;
 
 class ExceptionsTest extends MigrationExecutingTest implements ExecutorInterface
 {

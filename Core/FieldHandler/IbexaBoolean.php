@@ -1,9 +1,9 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\FieldHandler;
+namespace vardumper\IbexaMigrationBundle\Core\FieldHandler;
 
 use Ibexa\Core\FieldType\Checkbox\Value as CheckboxValue;
-use Kaliop\IbexaMigrationBundle\API\FieldValueImporterInterface;
+use vardumper\IbexaMigrationBundle\API\FieldValueImporterInterface;
 
 class IbexaBoolean extends AbstractFieldHandler implements FieldValueImporterInterface
 {

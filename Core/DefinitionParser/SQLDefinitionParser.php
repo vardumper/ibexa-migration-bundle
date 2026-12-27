@@ -1,10 +1,10 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Core\DefinitionParser;
+namespace vardumper\IbexaMigrationBundle\Core\DefinitionParser;
 
-use Kaliop\IbexaMigrationBundle\API\DefinitionParserInterface;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationDefinition;
-use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
+use vardumper\IbexaMigrationBundle\API\DefinitionParserInterface;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationDefinition;
+use vardumper\IbexaMigrationBundle\API\Value\MigrationStep;
 
 class SQLDefinitionParser implements DefinitionParserInterface
 {

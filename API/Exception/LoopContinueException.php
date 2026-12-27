@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Exception;
+namespace vardumper\IbexaMigrationBundle\API\Exception;
 
 /**
  * Throw this exception in any step when in a loop, and you want the loop to move to the next iteration

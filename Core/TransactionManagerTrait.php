@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kaliop\IbexaMigrationBundle\Core;
+namespace vardumper\IbexaMigrationBundle\Core;
 
 use Doctrine\DBAL\Connection;
 use Ibexa\Contracts\Core\Repository\Repository;

@@ -1,8 +1,8 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\Tests\helper;
+namespace vardumper\IbexaMigrationBundle\Tests\helper;
 
-use Kaliop\IbexaMigrationBundle\API\Event\MigrationGeneratedEvent;
+use vardumper\IbexaMigrationBundle\API\Event\MigrationGeneratedEvent;
 
 class MigrationGeneratedListener
 {

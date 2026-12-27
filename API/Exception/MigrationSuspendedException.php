@@ -1,6 +1,6 @@
 <?php
 
-namespace Kaliop\IbexaMigrationBundle\API\Exception;
+namespace vardumper\IbexaMigrationBundle\API\Exception;
 
 /**
  * Throw this exception in any step to suspend the migration
