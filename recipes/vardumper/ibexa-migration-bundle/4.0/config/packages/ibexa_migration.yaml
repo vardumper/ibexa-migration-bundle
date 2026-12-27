@@ -1,0 +1,7 @@
+# Configuration for vardumper/ibexa-migration-bundle (Ibexa 6 / Cohesivo).
+#
+# This bundle has no extension configuration options: all behaviour is
+# driven by the kaliop_migration_bundle.* service parameters defined in
+# Resources/config/services.yml (version_directory, table_name, ...).
+# Override a parameter in your own config/services.yaml if needed.
+ibexa_migration: {}
