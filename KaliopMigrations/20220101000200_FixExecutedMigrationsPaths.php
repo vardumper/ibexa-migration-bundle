@@ -72,15 +72,21 @@ class FixExecutedMigrationsPaths implements MigrationInterface
 
     private function tableExist($tableName)
     {
-        /** @var \Doctrine\DBAL\Schema\AbstractSchemaManager $sm */
-        $sm = $this->connection->createSchemaManager();
-        foreach ($sm->listTables() as $table) {
-            if ($table->getName() == $tableName) {
-                return true;
-            }
+        // NB: do NOT use SchemaManager::listTables()/introspectTableNames() here - a configured
+        //     schema assets filter hides all tables not managed by Doctrine.
+        if ($this->connection->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\SQLitePlatform) {
+            $result = $this->connection->executeQuery(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                array($tableName)
+            )->fetchAssociative();
+        } else {
+            $result = $this->connection->executeQuery(
+                'SELECT 1 FROM information_schema.tables WHERE table_catalog = ? AND table_name = ?',
+                array($this->connection->getDatabase(), $tableName)
+            )->fetchAssociative();
         }
 
-        return false;
+        return $result !== false;
     }
 
     private function loadAllMigrations()
@@ -89,7 +95,7 @@ class FixExecutedMigrationsPaths implements MigrationInterface
         $q->select('migration, path')
             ->from($this->migrationsTableName)
             ->orderBy('migration', 'ASC');
-        $result = $q->execute();
+        $result = $q->executeQuery();
 
         return $result->fetchAllAssociative();
     }
