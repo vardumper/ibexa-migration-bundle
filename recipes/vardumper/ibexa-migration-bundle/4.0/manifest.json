@@ -2,7 +2,7 @@
     "bundles": {
         "vardumper\\IbexaMigrationBundle\\VardumperIbexaMigrationBundle": ["all"]
     },
-    "copy-from-recipe": {
-        "config/": "%CONFIG_DIR%/"
+    "copy-from-package": {
+        "Resources/config/ibexa_migration.yaml": "config/packages/ibexa_migration.yaml"
     }
 }
