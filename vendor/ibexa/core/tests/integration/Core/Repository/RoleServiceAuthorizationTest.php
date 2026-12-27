@@ -1,0 +1,645 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Integration\Core\Repository;
+
+use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
+use Ibexa\Contracts\Core\Repository\Values\User\Limitation\SubtreeLimitation;
+use Ibexa\Contracts\Core\Repository\Values\User\PolicyDraft;
+use Ibexa\Contracts\Core\Repository\Values\User\Role;
+use Ibexa\Contracts\Core\Repository\Values\User\UserRoleAssignment;
+use Ibexa\Core\Repository\RoleService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DependsExternal;
+use PHPUnit\Framework\Attributes\Group;
+
+/**
+ * Test case for operations in the RoleService using in memory storage.
+ */
+#[CoversClass(RoleService::class)]
+#[Group('integration')]
+#[Group('authorization')]
+class RoleServiceAuthorizationTest extends BaseTestCase
+{
+    /**
+     * Test for the createRole() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testCreateRole')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testCreateRoleThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // Get the role service
+        $roleService = $repository->getRoleService();
+
+        // Instantiate a role create struct.
+        $roleCreate = $roleService->newRoleCreateStruct('roleName');
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->createRole($roleCreate);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the loadRole() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testLoadRole')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testLoadRoleThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->loadRole($role->id);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the loadRoleByIdentifier() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testLoadRoleByIdentifier')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testLoadRoleByIdentifierThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->loadRoleByIdentifier($role->identifier);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the loadRoles() method.
+     */
+    public function testLoadRolesLoadsEmptyListForAnonymousUser(): void
+    {
+        $repository = $this->getRepository();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // Get the role service
+        $roleService = $repository->getRoleService();
+        /* END: Use Case */
+
+        self::assertEquals([], $roleService->loadRoles());
+    }
+
+    /**
+     * Test for the loadRoles() method.
+     */
+    public function testLoadRolesForUserWithSubtreeLimitation(): void
+    {
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+
+        /* BEGIN: Use Case */
+        // create user that can read/create/delete but cannot edit or content
+        $this->createRoleWithPolicies('roleReader', [
+            ['module' => 'role', 'function' => 'read'],
+        ]);
+
+        $user = $this->createCustomUserWithLogin(
+            'user',
+            'user@example.com',
+            'roleReaders',
+            'roleReader',
+            new SubtreeLimitation(['limitationValues' => ['/1/2/']])
+        );
+
+        $repository->getPermissionResolver()->setCurrentUserReference($user);
+        /* END: Use Case */
+
+        self::assertCount(6, $roleService->loadRoles());
+    }
+
+    /**
+     * Test for the deleteRole() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testDeleteRole')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testDeleteRoleThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->deleteRole($role);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the updatePolicy() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testUpdatePolicyByRoleDraft')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testUpdatePolicyByRoleDraftThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+        $roleDraft = $roleService->createRoleDraft($role);
+        // Get first role policy
+        $policies = $roleDraft->getPolicies();
+        $policy = reset($policies);
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // Get a policy update struct and add a limitation
+        $policyUpdate = $roleService->newPolicyUpdateStruct();
+        $policyUpdate->addLimitation(
+            new SubtreeLimitation(
+                [
+                    'limitationValues' => ['/1/'],
+                ]
+            )
+        );
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->updatePolicyByRoleDraft(
+            $roleDraft,
+            $policy,
+            $policyUpdate
+        );
+        $roleService->publishRoleDraft($roleDraft);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the removePolicy() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testRemovePolicyByRoleDraft')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testRemovePolicyThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $roleCreate = $roleService->newRoleCreateStruct('newRole');
+
+        // @todo uncomment when support for multilingual names and descriptions is added EZP-24776
+        // $roleCreate->mainLanguageCode = 'eng-GB';
+
+        // Create a new role with two policies
+        $roleDraft = $roleService->createRole($roleCreate);
+        $roleService->addPolicyByRoleDraft(
+            $roleDraft,
+            $roleService->newPolicyCreateStruct('content', 'create')
+        );
+        $roleDraft = $roleService->addPolicyByRoleDraft(
+            $roleDraft,
+            $roleService->newPolicyCreateStruct('content', 'delete')
+        );
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // This call will fail with an "UnauthorizedException"
+        $policyDraft = [...$roleDraft->getPolicies()][0];
+        self::assertInstanceOf(PolicyDraft::class, $policyDraft);
+        $roleService->removePolicyByRoleDraft($roleDraft, $policyDraft);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the removePolicyByRoleDraft() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testRemovePolicyByRoleDraft')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testDeletePolicyThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Get first role policy
+        $roleDraft = $roleService->createRoleDraft($role);
+        $policiesDrafts = $roleDraft->getPolicies();
+        $policyDraft = reset($policiesDrafts);
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->removePolicyByRoleDraft($roleDraft, $policyDraft);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the assignRoleToUserGroup() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testAssignRoleToUserGroup')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testAssignRoleToUserGroupThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $userService = $repository->getUserService();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        $editorsGroupId = $this->generateId('group', 13);
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Load the "Editors" user group
+        $userGroup = $userService->loadUserGroup($editorsGroupId);
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->assignRoleToUserGroup($role, $userGroup);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the assignRoleToUserGroup() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testAssignRoleToUserGroup')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testAssignRoleToUserGroupThrowsUnauthorizedExceptionWithRoleLimitationParameter(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $userService = $repository->getUserService();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        $editorsGroupId = $this->generateId('group', 13);
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Load the "Editors" user group
+        $userGroup = $userService->loadUserGroup($editorsGroupId);
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // Create a subtree role limitation
+        $limitation = new SubtreeLimitation(
+            [
+                'limitationValues' => ['/1/2/'],
+            ]
+        );
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->assignRoleToUserGroup($role, $userGroup, $limitation);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the removeRoleAssignment() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testRemoveRoleAssignmentFromUserGroup')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testRemoveRoleAssignmentFromUserGroupThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $userService = $repository->getUserService();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        $editorsGroupId = $this->generateId('group', 13);
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Load the "Editors" user group
+        $userGroup = $userService->loadUserGroup($editorsGroupId);
+
+        // Assign new role to "Editors" user group
+        $roleService->assignRoleToUserGroup($role, $userGroup);
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        $roleAssignments = $roleService->getRoleAssignmentsForUserGroup($userGroup);
+
+        // This call will fail with an "UnauthorizedException"
+        foreach ($roleAssignments as $roleAssignment) {
+            if ($roleAssignment->role->id === $role->id) {
+                $roleService->removeRoleAssignment($roleAssignment);
+            }
+        }
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the assignRoleToUser() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testAssignRoleToUser')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testAssignRoleToUserThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->assignRoleToUser($role, $user);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the assignRoleToUser() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testAssignRoleToUser')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testAssignRoleToUserThrowsUnauthorizedExceptionWithRoleLimitationParameter(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // Create a subtree role limitation
+        $limitation = new SubtreeLimitation(
+            [
+                'limitationValues' => ['/1/2/'],
+            ]
+        );
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->assignRoleToUser($role, $user, $limitation);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the removeRoleAssignment() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testRemoveRoleAssignment')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testRemoveRoleAssignmentThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Assign new role to "Editor" user
+        $roleService->assignRoleToUser($role, $user);
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+        $roleAssignments = $roleService->getRoleAssignmentsForUser($user);
+
+        // This call will fail with an "UnauthorizedException"
+        foreach ($roleAssignments as $roleAssignment) {
+            if ($roleAssignment->role->id === $role->id) {
+                $roleService->removeRoleAssignment($roleAssignment);
+            }
+        }
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the getRoleAssignments() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testGetRoleAssignments')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testGetRoleAssignmentsThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $role = $this->createRole();
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->getRoleAssignments($role);
+        /* END: Use Case */
+    }
+
+    /**
+     * Test for the getRoleAssignmentsForUser() method.
+     */
+    public function testGetRoleAssignmentsForUserLoadsEmptyListForAnonymousUser(): void
+    {
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $this->createRole();
+
+        // Set "Editor" user as current user.
+        $repository->getPermissionResolver()->setCurrentUserReference($user);
+        /* END: Use Case */
+
+        self::assertSame([], $roleService->getRoleAssignmentsForUser($user));
+    }
+
+    /**
+     * Test for the getRoleAssignmentsForUser() method.
+     */
+    public function testGetRoleAssignmentsForUserWithSubtreeLimitation(): void
+    {
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserWithPolicies(
+            'trash_test_user',
+            [
+                ['module' => 'role', 'function' => 'read'],
+            ],
+            new SubtreeLimitation(['limitationValues' => ['/1/2/']])
+        );
+
+        $repository->getPermissionResolver()->setCurrentUserReference($user);
+        /* END: Use Case */
+
+        $roleAssignments = iterator_to_array($roleService->getRoleAssignmentsForUser($user));
+        self::assertCount(1, $roleAssignments);
+
+        $roleAssignment = $roleAssignments[0];
+        self::assertInstanceOf(UserRoleAssignment::class, $roleAssignment);
+        self::assertSame($user, $roleAssignment->getUser());
+    }
+
+    /**
+     * Test for the getRoleAssignmentsForUserGroup() method.
+     */
+    #[DependsExternal(RoleServiceTest::class, 'testGetRoleAssignmentsForUserGroup')]
+    #[DependsExternal(UserServiceTest::class, 'testCreateUser')]
+    public function testGetRoleAssignmentsForUserGroupThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepository();
+        $roleService = $repository->getRoleService();
+        $userService = $repository->getUserService();
+        $permissionResolver = $repository->getPermissionResolver();
+
+        $editorsGroupId = $this->generateId('group', 13);
+
+        /* BEGIN: Use Case */
+        $user = $this->createUserVersion1();
+
+        $this->createRole();
+
+        // Load the "Editors" user group
+        $userGroup = $userService->loadUserGroup($editorsGroupId);
+
+        // Set "Editor" user as current user.
+        $permissionResolver->setCurrentUserReference($user);
+
+        // This call will fail with an "UnauthorizedException"
+        $roleService->getRoleAssignmentsForUserGroup($userGroup);
+        /* END: Use Case */
+    }
+
+    /**
+     * Create a role fixture in a variable named <b>$role</b>,.
+     *
+     * @return Role
+     */
+    private function createRole()
+    {
+        $repository = $this->getRepository();
+
+        /* BEGIN: Inline */
+        // Get the role service
+        $roleService = $repository->getRoleService();
+
+        // Get new policy create struct
+        $policyCreate = $roleService->newPolicyCreateStruct('content', '*');
+
+        // Get a role create struct instance and set properties
+        $roleCreate = $roleService->newRoleCreateStruct('testRole');
+
+        // @todo uncomment when support for multilingual names and descriptions is added EZP-24776
+        // $roleCreate->mainLanguageCode = 'eng-US';
+
+        $roleCreate->addPolicy($policyCreate);
+
+        // Create a new role instance.
+        $roleDraft = $roleService->createRole($roleCreate);
+        $roleService->publishRoleDraft($roleDraft);
+        $role = $roleService->loadRole($roleDraft->id);
+        /* END: Inline */
+
+        return $role;
+    }
+}

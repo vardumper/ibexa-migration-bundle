@@ -1,0 +1,81 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Core\Persistence\Legacy\Bookmark\Gateway;
+
+use Doctrine\DBAL\Exception as DBALException;
+use Ibexa\Contracts\Core\Persistence\Bookmark\Bookmark;
+use Ibexa\Contracts\Core\Persistence\Content\Location;
+use Ibexa\Core\Base\Exceptions\DatabaseException;
+use Ibexa\Core\Persistence\Legacy\Bookmark\Gateway;
+use PDOException;
+
+class ExceptionConversion extends Gateway
+{
+    /**
+     * @var Gateway
+     */
+    protected $innerGateway;
+
+    /**
+     * @param Gateway $innerGateway
+     */
+    public function __construct(Gateway $innerGateway)
+    {
+        $this->innerGateway = $innerGateway;
+    }
+
+    public function insertBookmark(Bookmark $bookmark): int
+    {
+        try {
+            return $this->innerGateway->insertBookmark($bookmark);
+        } catch (DBALException | PDOException $e) {
+            throw DatabaseException::wrap($e);
+        }
+    }
+
+    public function deleteBookmark(int $id): void
+    {
+        try {
+            $this->innerGateway->deleteBookmark($id);
+        } catch (DBALException | PDOException $e) {
+            throw DatabaseException::wrap($e);
+        }
+    }
+
+    public function loadBookmarkDataByUserIdAndLocationId(
+        int $userId,
+        array $locationId
+    ): array {
+        try {
+            return $this->innerGateway->loadBookmarkDataByUserIdAndLocationId($userId, $locationId);
+        } catch (DBALException | PDOException $e) {
+            throw DatabaseException::wrap($e);
+        }
+    }
+
+    public function locationSwapped(
+        int $location1Id,
+        int $location2Id
+    ): void {
+        try {
+            $this->innerGateway->locationSwapped($location1Id, $location2Id);
+        } catch (DBALException | PDOException $e) {
+            throw DatabaseException::wrap($e);
+        }
+    }
+
+    public function loadUserIdsByLocation(Location $location): array
+    {
+        try {
+            return $this->innerGateway->loadUserIdsByLocation($location);
+        } catch (DBALException | PDOException $e) {
+            throw DatabaseException::wrap($e);
+        }
+    }
+}

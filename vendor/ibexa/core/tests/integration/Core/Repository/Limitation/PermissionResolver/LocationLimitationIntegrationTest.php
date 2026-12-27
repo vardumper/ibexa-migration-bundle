@@ -1,0 +1,104 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\Integration\Core\Repository\Limitation\PermissionResolver;
+
+use Ibexa\Contracts\Core\Limitation\Target\Version;
+use Ibexa\Contracts\Core\Repository\Exceptions\ForbiddenException;
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
+use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
+use Ibexa\Contracts\Core\Repository\Repository;
+use Ibexa\Contracts\Core\Repository\Values\Content\TrashItem;
+use Ibexa\Contracts\Core\Repository\Values\User\Limitation\LocationLimitation;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+class LocationLimitationIntegrationTest extends BaseLimitationIntegrationTestCase
+{
+    private const LOCATION_ID = 2;
+
+    public static function providerForCanUserEditOrPublishContent(): array
+    {
+        $limitationRoot = new LocationLimitation();
+        $limitationRoot->limitationValues = [self::LOCATION_ID];
+
+        return [
+            [[$limitationRoot], true],
+        ];
+    }
+
+    /**
+     * @param array $limitations
+     * @param bool $expectedResult
+     *
+     * @throws ForbiddenException
+     * @throws NotFoundException
+     * @throws UnauthorizedException
+     */
+    #[DataProvider('providerForCanUserEditOrPublishContent')]
+    public function testCanUserEditContent(
+        array $limitations,
+        bool $expectedResult
+    ): void {
+        $repository = $this->getRepository();
+        $locationService = $repository->getLocationService();
+
+        $location = $locationService->loadLocation(2);
+
+        $this->loginAsEditorUserWithLimitations('content', 'edit', $limitations);
+
+        $this->assertCanUser(
+            $expectedResult,
+            'content',
+            'edit',
+            $limitations,
+            $location->contentInfo,
+            [$location]
+        );
+
+        $this->assertCanUser(
+            $expectedResult,
+            'content',
+            'edit',
+            $limitations,
+            $location->contentInfo,
+            [$location, new Version(['allLanguageCodesList' => ['eng-US']])]
+        );
+    }
+
+    /**
+     * @throws ForbiddenException
+     * @throws NotFoundException
+     * @throws UnauthorizedException
+     */
+    #[DataProvider('providerForCanUserEditOrPublishContent')]
+    public function testCanUserReadTrashedContent(
+        array $limitations,
+        bool $expectedResult
+    ): void {
+        $repository = $this->getRepository();
+        $locationService = $repository->getLocationService();
+
+        $location = $locationService->loadLocation(2);
+
+        $this->loginAsEditorUserWithLimitations('content', 'read', $limitations);
+
+        $trashItem = $repository->sudo(
+            static function (Repository $repository) use ($location): ?TrashItem {
+                return $repository->getTrashService()->trash($location);
+            }
+        );
+
+        $this->assertCanUser(
+            $expectedResult,
+            'content',
+            'read',
+            $limitations,
+            $trashItem->contentInfo
+        );
+    }
+}

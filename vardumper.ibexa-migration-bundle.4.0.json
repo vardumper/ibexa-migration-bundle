@@ -1,0 +1,18 @@
+{
+    "manifests": {
+        "vardumper/ibexa-migration-bundle": {
+            "manifest": {
+                "bundles": {
+                    "vardumper\\IbexaMigrationBundle\\VardumperIbexaMigrationBundle": [
+                        "all"
+                    ]
+                },
+                "copy-from-package": {
+                    "Resources/config/ibexa_migration.yaml": "config/packages/ibexa_migration.yaml"
+                }
+            },
+            "files": [],
+            "ref": "71a77fc8ecc052ac6b7fddb564c8a1c2ba199a78"
+        }
+    }
+}

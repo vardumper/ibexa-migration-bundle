@@ -1,0 +1,126 @@
+parameters:
+    ibexa.site_access.config.default.io.file_storage.file_type_blacklist:
+        - php
+        - php3
+        - phar
+        - phpt
+        - pht
+        - phtml
+        - pgif
+    ibexa.config.default_scope: ibexa.site_access.config
+    ibexa.site_access.groups: [admin, standard]
+
+services:
+    logger:
+        class: Psr\Log\NullLogger
+
+    Symfony\Component\EventDispatcher\EventDispatcher:
+        calls:
+            - [ 'addSubscriber', [ '@Ibexa\Core\Search\Common\EventSubscriber\ContentEventSubscriber' ] ]
+            - [ 'addSubscriber', [ '@Ibexa\Core\Search\Common\EventSubscriber\LocationEventSubscriber' ] ]
+            - [ 'addSubscriber', [ '@Ibexa\Core\Search\Common\EventSubscriber\ObjectStateEventSubscriber' ] ]
+            - [ 'addSubscriber', [ '@Ibexa\Core\Search\Common\EventSubscriber\SectionEventSubscriber' ] ]
+            - [ 'addSubscriber', [ '@Ibexa\Core\Search\Common\EventSubscriber\TrashEventSubscriber' ] ]
+            - [ 'addSubscriber', [ '@Ibexa\Core\Search\Common\EventSubscriber\UserEventSubscriber' ] ]
+            - [ 'addSubscriber', [ '@Ibexa\Core\Search\Common\EventSubscriber\BookmarkEventSubscriber' ] ]
+            - [ 'addSubscriber', [ '@Ibexa\Core\Repository\EventSubscriber\NameSchemaSubscriber' ] ]
+            - [ 'addSubscriber', [ '@Ibexa\Core\Persistence\Legacy\Content\Mapper\ResolveVirtualFieldSubscriber' ] ]
+
+    Symfony\Contracts\EventDispatcher\EventDispatcherInterface: '@Symfony\Component\EventDispatcher\EventDispatcher'
+
+    # By default use in-memory cache for tests to avoid disk IO but still make sure we tests cache clearing works
+    ibexa.cache_pool.driver:
+        class: Symfony\Component\Cache\Adapter\ArrayAdapter
+        arguments: [120, false]
+
+    # Override Slug Converter service to expose mutating Service configuration
+    Ibexa\Core\Persistence\Legacy\Content\UrlAlias\SlugConverter:
+        class: Ibexa\Tests\Integration\Core\Repository\Common\SlugConverter
+        arguments:
+            - '@Ibexa\Core\Persistence\TransformationProcessor\PreprocessedBased'
+            - { transformation: urlalias }
+
+    # Configure serializer required  Generic Field Type
+    ezpublish.field_type.ezgeneric.value_serializer.symfony.normalizer:
+        class: Symfony\Component\Serializer\Normalizer\GetSetMethodNormalizer
+
+    ezpublish.field_type.ezgeneric.value_serializer.symfony.encoder:
+        class: Symfony\Component\Serializer\Encoder\JsonEncoder
+
+    ezpublish.field_type.ezgeneric.value_serializer.symfony.serializer:
+        class: Symfony\Component\Serializer\Serializer
+        arguments:
+            - [ '@ezpublish.field_type.ezgeneric.value_serializer.symfony.normalizer' ]
+            - [ '@ezpublish.field_type.ezgeneric.value_serializer.symfony.encoder' ]
+
+    serializer:
+        alias: ezpublish.field_type.ezgeneric.value_serializer.symfony.serializer
+
+    Ibexa\Tests\Integration\Core\Persistence\Variation\InMemoryVariationHandler: ~
+    Ibexa\Contracts\Core\Variation\VariationHandler: '@Ibexa\Tests\Integration\Core\Persistence\Variation\InMemoryVariationHandler'
+
+    Ibexa\Bundle\Core\DependencyInjection\Configuration\ConfigResolver\DefaultScopeConfigResolver:
+        arguments:
+            - '@service_container'
+            - '%ibexa.config.default_scope%'
+        lazy: true
+        tags:
+            - { name: ibexa.site.config.resolver, priority: 0 }
+
+    Ibexa\Bundle\Core\DependencyInjection\Configuration\ConfigResolver\SiteAccessGroupConfigResolver:
+        arguments:
+            - '@service_container'
+            - '@ibexa.siteaccess.provider'
+            - '%ibexa.config.default_scope%'
+            - '%ibexa.site_access.groups%'
+        calls:
+            - [ setSiteAccess, [ '@Ibexa\Core\MVC\Symfony\SiteAccess' ] ]
+        lazy: true
+        tags:
+            - { name: ibexa.site.config.resolver, priority: 50 }
+
+    Ibexa\Bundle\Core\DependencyInjection\Configuration\ConfigResolver\StaticSiteAccessConfigResolver:
+        arguments:
+            - '@service_container'
+            - '@ibexa.siteaccess.provider'
+            - '%ibexa.config.default_scope%'
+        calls:
+            - [ setSiteAccess, [ '@Ibexa\Core\MVC\Symfony\SiteAccess' ] ]
+        lazy: true
+        tags:
+            - { name: ibexa.site.config.resolver, priority: 100 }
+
+    Ibexa\Bundle\Core\DependencyInjection\Configuration\ConfigResolver\GlobalScopeConfigResolver:
+        arguments:
+            - '@service_container'
+            - '%ibexa.config.default_scope%'
+        lazy: true
+        tags:
+            - { name: ibexa.site.config.resolver, priority: 255 }
+
+    Ibexa\Bundle\Core\DependencyInjection\Configuration\ChainConfigResolver: ~
+
+    ibexa.config.resolver:
+        alias: Ibexa\Bundle\Core\DependencyInjection\Configuration\ChainConfigResolver
+
+    Ibexa\Core\MVC\Symfony\SiteAccess:
+        arguments: ['default', !php/const Ibexa\Core\MVC\Symfony\SiteAccess::MATCHING_TYPE_UNINITIALIZED]
+
+    Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessService:
+        class: Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessService
+        arguments:
+            - '@ibexa.siteaccess.provider'
+            - '@ibexa.config.resolver'
+        calls:
+            - [setSiteAccess, ['@Ibexa\Core\MVC\Symfony\SiteAccess']]
+
+    Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface:
+        alias: 'Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessService'
+
+    Ibexa\Core\MVC\Symfony\SiteAccess\Provider\ChainSiteAccessProvider:
+        class: Ibexa\Core\MVC\Symfony\SiteAccess\Provider\ChainSiteAccessProvider
+        arguments:
+            $providers: !tagged_iterator ibexa.site_access.provider
+
+    ibexa.siteaccess.provider:
+        alias: Ibexa\Core\MVC\Symfony\SiteAccess\Provider\ChainSiteAccessProvider

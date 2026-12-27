@@ -1,0 +1,322 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Core\Search\Legacy\Content\WordIndexer\Gateway;
+
+use Doctrine\DBAL\Connection;
+use Ibexa\Contracts\Core\Persistence\Content\Language\Handler as LanguageHandler;
+use Ibexa\Contracts\Core\Persistence\Content\Type\Handler as SPITypeHandler;
+use Ibexa\Core\Persistence\TransformationProcessor;
+use Ibexa\Core\Search\Legacy\Content\FullTextData;
+use Ibexa\Core\Search\Legacy\Content\FullTextValue;
+use Ibexa\Core\Search\Legacy\Content\WordIndexer\Gateway;
+use Ibexa\Core\Search\Legacy\Content\WordIndexer\Repository\SearchIndex;
+use Throwable;
+
+/**
+ * WordIndexer gateway implementation using the Doctrine database.
+ */
+class DoctrineDatabase extends Gateway
+{
+    /**
+     * Max acceptable by any DBMS INT value.
+     *
+     * Note: 2^31-1 seems to be the most reasonable value that should work in any setup.
+     */
+    public const DB_INT_MAX = 2147483647;
+
+    public function __construct(
+        protected Connection $connection,
+        protected SPITypeHandler $typeHandler,
+        protected TransformationProcessor $transformationProcessor,
+        protected SearchIndex $searchIndex,
+        private readonly LanguageHandler $languageHandler,
+        protected array $fullTextSearchConfiguration
+    ) {}
+
+    /**
+     * Index search engine full text data corresponding to content object field values.
+     *
+     * Ported from the legacy code
+     *
+     * @see https://github.com/ezsystems/ezpublish-legacy/blob/master/kernel/search/plugins/ezsearchengine/ezsearchengine.php#L45
+     *
+     * @param FullTextData $fullTextData
+     */
+    public function index(FullTextData $fullTextData)
+    {
+        $indexArray = [];
+        $indexArrayOnlyWords = [];
+        $wordCount = 0;
+        $placement = 0;
+
+        $this->connection->beginTransaction();
+        try {
+            // Remove previously indexed content if exists to avoid keeping in index removed field values
+            $this->remove($fullTextData->id);
+            foreach ($fullTextData->values as $fullTextValue) {
+                /** @var FullTextValue $fullTextValue */
+                $value = (string)$fullTextValue->value;
+                if (is_numeric(trim($value))) {
+                    $integerValue = (int)$fullTextValue->value;
+                    if ($integerValue > self::DB_INT_MAX) {
+                        $integerValue = 0;
+                    }
+                } else {
+                    $integerValue = 0;
+                }
+                $text = $this->transformationProcessor->transform(
+                    $value,
+                    !empty($fullTextValue->transformationRules)
+                        ? $fullTextValue->transformationRules
+                        : $this->fullTextSearchConfiguration['commands']
+                );
+                // split by non-words
+                $wordArray = $fullTextValue->splitFlag ? preg_split('/\W/u', $text, -1, PREG_SPLIT_NO_EMPTY) : [$text];
+                foreach ($wordArray as $word) {
+                    if (trim($word) === '') {
+                        continue;
+                    }
+                    // words stored in search index are limited to 150 characters
+                    if (mb_strlen($word) > 150) {
+                        $word = mb_substr($word, 0, 150);
+                    }
+                    $indexArray[] = [
+                        'Word' => $word,
+                        'ContentClassAttributeID' => $fullTextValue->fieldDefinitionId,
+                        'identifier' => $fullTextValue->fieldDefinitionIdentifier,
+                        'integer_value' => $integerValue,
+                        'language_code' => $fullTextValue->languageCode,
+                        'is_main_and_always_available' => $fullTextValue->isMainAndAlwaysAvailable,
+                    ];
+                    $indexArrayOnlyWords[$word] = 1;
+                    ++$wordCount;
+                    // if we have "www." before word than
+                    // treat it as url and add additional entry to the index
+                    if (mb_strtolower(mb_substr($word, 0, 4)) === 'www.') {
+                        $additionalUrlWord = substr($word, 4);
+                        $indexArray[] = [
+                            'Word' => $additionalUrlWord,
+                            'ContentClassAttributeID' => $fullTextValue->fieldDefinitionId,
+                            'identifier' => $fullTextValue->fieldDefinitionIdentifier,
+                            'integer_value' => $integerValue,
+                            'language_code' => $fullTextValue->languageCode,
+                            'is_main_and_always_available' => $fullTextValue->isMainAndAlwaysAvailable,
+                        ];
+                        $indexArrayOnlyWords[$additionalUrlWord] = 1;
+                        ++$wordCount;
+                    }
+                }
+            }
+
+            $wordIDArray = $this->buildWordIDArray(array_keys($indexArrayOnlyWords));
+            for ($arrayCount = 0; $arrayCount < $wordCount; $arrayCount += 1000) {
+                $placement = $this->indexWords(
+                    $fullTextData,
+                    array_slice($indexArray, $arrayCount, 1000),
+                    $wordIDArray,
+                    $placement
+                );
+            }
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollBack();
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Indexes an array of FullTextData objects.
+     *
+     * Note: on large amounts of data make sure to iterate with several calls to this function with
+     * a limited set of FullTextData objects. Amount you have memory for depends on server, size
+     * of FullTextData objects & PHP version.
+     *
+     * @param FullTextData[] $fullTextBulkData
+     */
+    public function bulkIndex(array $fullTextBulkData)
+    {
+        foreach ($fullTextBulkData as $fullTextData) {
+            $this->index($fullTextData);
+        }
+    }
+
+    /**
+     * Remove whole content or a specific version from index.
+     *
+     * Ported from the legacy code
+     *
+     * @see https://github.com/ezsystems/ezpublish-legacy/blob/master/kernel/search/plugins/ezsearchengine/ezsearchengine.php#L386
+     *
+     * @param mixed $contentId
+     * @param mixed|null $versionId
+     *
+     * @return bool
+     */
+    public function remove(
+        $contentId,
+        $versionId = null
+    ): bool {
+        $doDelete = false;
+        $this->connection->beginTransaction();
+        try {
+            // fetch all the words and decrease the object count on all the words
+            $wordIDList = $this->searchIndex->getContentObjectWords($contentId);
+            if (count($wordIDList) > 0) {
+                $this->searchIndex->decrementWordObjectCount($wordIDList);
+                $doDelete = true;
+            }
+            if ($doDelete) {
+                $this->searchIndex->deleteWordsWithoutObjects();
+                $this->searchIndex->deleteObjectWordsLink($contentId);
+            }
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollBack();
+
+            throw $e;
+        }
+
+        return true;
+    }
+
+    /**
+     * Remove entire search index.
+     */
+    public function purgeIndex()
+    {
+        $this->searchIndex->purge();
+    }
+
+    /**
+     * Index wordIndex.
+     *
+     * Ported from the legacy code
+     *
+     * @see https://github.com/ezsystems/ezpublish-legacy/blob/master/kernel/search/plugins/ezsearchengine/ezsearchengine.php#L255
+     *
+     * @param FullTextData $fullTextData
+     * @param array $indexArray
+     * @param array $wordIDArray
+     * @param int $placement
+     *
+     * @return int last placement
+     */
+    private function indexWords(
+        FullTextData $fullTextData,
+        array $indexArray,
+        array $wordIDArray,
+        $placement = 0
+    ) {
+        $contentId = $fullTextData->id;
+
+        $prevWordId = 0;
+
+        for ($i = 0; $i < count($indexArray); ++$i) {
+            $indexWord = $indexArray[$i]['Word'];
+            $indexWord = $this->transformationProcessor->transformByGroup($indexWord, 'lowercase');
+            $contentFieldId = $indexArray[$i]['ContentClassAttributeID'];
+            $identifier = $indexArray[$i]['identifier'];
+            $integerValue = $indexArray[$i]['integer_value'];
+            $languageCode = $indexArray[$i]['language_code'];
+            $wordId = $wordIDArray[$indexWord];
+            $isMainAndAlwaysAvailable = $indexArray[$i]['is_main_and_always_available'];
+            $languageId = $this->languageHandler->loadByLanguageCode($languageCode)->id;
+
+            if (isset($indexArray[$i + 1])) {
+                $nextIndexWord = $indexArray[$i + 1]['Word'];
+                $nextIndexWord = $this->transformationProcessor->transformByGroup($nextIndexWord, 'lowercase');
+                $nextWordId = $wordIDArray[$nextIndexWord];
+            } else {
+                $nextWordId = 0;
+            }
+            $frequency = 0;
+            $this->searchIndex->addObjectWordLink(
+                $wordId,
+                $contentId,
+                $frequency,
+                $placement,
+                $nextWordId,
+                $prevWordId,
+                $fullTextData->contentTypeId,
+                $contentFieldId,
+                $fullTextData->published,
+                $fullTextData->sectionId,
+                $identifier,
+                $integerValue,
+                $languageId,
+                $isMainAndAlwaysAvailable
+            );
+            $prevWordId = $wordId;
+            ++$placement;
+        }
+
+        return $placement;
+    }
+
+    /**
+     * Build WordIDArray and update ibexa_search_word table.
+     *
+     * Ported from the legacy code
+     *
+     * @see https://github.com/ezsystems/ezpublish-legacy/blob/master/kernel/search/plugins/ezsearchengine/ezsearchengine.php#L155
+     *
+     * @param array $indexArrayOnlyWords words for object to add
+     *
+     * @return array wordIDArray
+     */
+    private function buildWordIDArray(array $indexArrayOnlyWords)
+    {
+        $wordCount = count($indexArrayOnlyWords);
+        $wordIDArray = [];
+        $wordArray = [];
+
+        // store the words in the index and remember the ID
+        $this->connection->beginTransaction();
+        try {
+            for ($arrayCount = 0; $arrayCount < $wordCount; $arrayCount += 500) {
+                // Fetch already indexed words from database
+                $wordArrayChuck = array_slice($indexArrayOnlyWords, $arrayCount, 500);
+                $wordRes = $this->searchIndex->getWords($wordArrayChuck);
+
+                // Build a has of the existing words
+                $wordResCount = count($wordRes);
+                $existingWordArray = [];
+                for ($i = 0; $i < $wordResCount; ++$i) {
+                    $wordIDArray[] = $wordRes[$i]['id'];
+                    $existingWordArray[] = $wordRes[$i]['word'];
+                    $wordArray[$wordRes[$i]['word']] = $wordRes[$i]['id'];
+                }
+
+                // Update the object count of existing words by one
+                if (count($wordIDArray) > 0) {
+                    $this->searchIndex->incrementWordObjectCount($wordIDArray);
+                }
+
+                // Insert if there is any news words
+                $newWordArray = array_diff($wordArrayChuck, $existingWordArray);
+                if (count($newWordArray) > 0) {
+                    $this->searchIndex->addWords($newWordArray);
+                    $newWordRes = $this->searchIndex->getWords($newWordArray);
+                    $newWordCount = count($newWordRes);
+                    for ($i = 0; $i < $newWordCount; ++$i) {
+                        $wordLowercase = $this->transformationProcessor->transformByGroup($newWordRes[$i]['word'], 'lowercase');
+                        $wordArray[$wordLowercase] = $newWordRes[$i]['id'];
+                    }
+                }
+            }
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollBack();
+
+            throw $e;
+        }
+
+        return $wordArray;
+    }
+}

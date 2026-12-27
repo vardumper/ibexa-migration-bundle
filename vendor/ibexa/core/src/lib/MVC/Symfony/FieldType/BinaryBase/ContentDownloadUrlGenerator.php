@@ -1,0 +1,59 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Core\MVC\Symfony\FieldType\BinaryBase;
+
+use Ibexa\Contracts\Core\FieldType\BinaryBase\RouteAwarePathGenerator;
+use Ibexa\Contracts\Core\Persistence\Content\Field;
+use Ibexa\Contracts\Core\Persistence\Content\VersionInfo;
+use Symfony\Component\Routing\RouterInterface;
+
+class ContentDownloadUrlGenerator implements RouteAwarePathGenerator
+{
+    private RouterInterface $router;
+
+    public function __construct(RouterInterface $router)
+    {
+        $this->router = $router;
+    }
+
+    public function getStoragePathForField(
+        Field $field,
+        VersionInfo $versionInfo
+    ): string {
+        return $this->generate(
+            $this->getRoute($field, $versionInfo),
+            $this->getParameters($field, $versionInfo)
+        );
+    }
+
+    public function generate(
+        string $route,
+        ?array $parameters = []
+    ): string {
+        return $this->router->generate($route, $parameters ?? []);
+    }
+
+    public function getRoute(
+        Field $field,
+        VersionInfo $versionInfo
+    ): string {
+        return 'ibexa.content.download.field_id.filename';
+    }
+
+    public function getParameters(
+        Field $field,
+        VersionInfo $versionInfo
+    ): array {
+        return [
+            'contentId' => $versionInfo->contentInfo->id,
+            'fieldId' => $field->id,
+            'version' => $versionInfo->versionNo,
+            'filename' => $field->value->externalData['fileName'] ?? '',
+        ];
+    }
+}

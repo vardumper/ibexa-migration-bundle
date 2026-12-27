@@ -1,0 +1,232 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\Integration\Core\Repository\SearchService\SortClause;
+
+use DateTime;
+use Ibexa\Contracts\Core\Repository\Exceptions\Exception;
+use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+final class ContentTranslatedNameTest extends AbstractSortClauseTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (self::isLegacySearchEngineSetup()) {
+            self::markTestSkipped("Legacy search engine doesn't support ContentTranslatedName");
+        }
+    }
+
+    /**
+     * @param string[] $values
+     *
+     * @throws Exception
+     */
+    #[DataProvider('dataProviderForTestSortingByContentTranslatedName')]
+    public function testContentSortingByContentTranslatedName(
+        iterable $inputValues,
+        SortClause $sortClause,
+        array $languageFilter,
+        array $expectedOrderedRemoteIds
+    ): void {
+        $this->createContentForContentTranslatedNameTesting($inputValues);
+
+        $query = new Query([
+            'filter' => new Criterion\ContentTypeIdentifier('content_translated_name_test'),
+            'sortClauses' => [
+                $sortClause,
+                new SortClause\ContentId(Query::SORT_ASC),
+            ],
+        ]);
+
+        $searchService = $this->getRepository()->getSearchService();
+        $actualResults = $searchService->findContentInfo($query, $languageFilter);
+
+        $this->assertSearchResultOrderByRemoteId($expectedOrderedRemoteIds, $actualResults);
+    }
+
+    /**
+     * @param string[] $values
+     *
+     * @throws Exception
+     */
+    #[DataProvider('dataProviderForTestSortingByContentTranslatedName')]
+    public function testLocationSortingByContentTranslatedName(
+        iterable $inputValues,
+        SortClause $sortClause,
+        array $languageFilter,
+        array $expectedOrderedRemoteIds
+    ): void {
+        $this->createContentForContentTranslatedNameTesting($inputValues);
+
+        $query = new LocationQuery([
+            'filter' => new Criterion\ContentTypeIdentifier('content_translated_name_test'),
+            'sortClauses' => [
+                $sortClause,
+                new SortClause\ContentId(Query::SORT_ASC),
+            ],
+        ]);
+
+        $searchService = $this->getRepository()->getSearchService();
+        $actualResults = $searchService->findLocations($query, $languageFilter);
+
+        $this->assertSearchResultOrderByRemoteId($expectedOrderedRemoteIds, $actualResults);
+    }
+
+    public static function dataProviderForTestSortingByContentTranslatedName(): iterable
+    {
+        $inputValues = [
+            'foo' => [
+                'eng-US' => 'A',
+                'pol-PL' => 'C',
+            ],
+            'bar' => [
+                'eng-US' => 'B',
+                'pol-PL' => 'B',
+            ],
+            'baz' => [
+                'eng-US' => 'C',
+                'pol-PL' => 'A',
+            ],
+        ];
+
+        yield 'eng-US, ASC' => [
+            $inputValues,
+            new SortClause\ContentTranslatedName(Query::SORT_ASC),
+            [
+                'languages' => [
+                    'eng-US',
+                ],
+                'useAlwaysAvailable' => false,
+            ],
+            ['foo', 'bar', 'baz'],
+        ];
+
+        yield 'eng-US, DESC' => [
+            $inputValues,
+            new SortClause\ContentTranslatedName(Query::SORT_DESC),
+            [
+                'languages' => [
+                    'eng-US',
+                ],
+                'useAlwaysAvailable' => false,
+            ],
+            ['baz', 'bar', 'foo'],
+        ];
+
+        yield 'pol-PL, ASC' => [
+            $inputValues,
+            new SortClause\ContentTranslatedName(Query::SORT_ASC),
+            [
+                'languages' => [
+                    'pol-PL',
+                ],
+                'useAlwaysAvailable' => false,
+            ],
+            ['baz', 'bar', 'foo'],
+        ];
+
+        yield 'pol-PL, DESC' => [
+            $inputValues,
+            new SortClause\ContentTranslatedName(Query::SORT_DESC),
+            [
+                'languages' => [
+                    'pol-PL',
+                ],
+                'useAlwaysAvailable' => false,
+            ],
+            ['foo', 'bar', 'baz'],
+        ];
+
+        // Content name from main translation should be used ("C")
+        unset($inputValues['baz']['pol-PL']);
+
+        yield 'eng-US + pol-PL, ASC' => [
+            $inputValues,
+            new SortClause\ContentTranslatedName(Query::SORT_ASC),
+            [
+                'languages' => [
+                    'pol-PL', 'eng-US',
+                ],
+                'useAlwaysAvailable' => true,
+            ],
+            ['bar', 'foo', 'baz'],
+        ];
+
+        yield 'eng-US + pol-PL, DESC' => [
+            $inputValues,
+            new SortClause\ContentTranslatedName(Query::SORT_DESC),
+            [
+                'languages' => [
+                    'pol-PL', 'eng-US',
+                ],
+                'useAlwaysAvailable' => true,
+            ],
+            ['foo', 'baz', 'bar'],
+        ];
+    }
+
+    private function createContentForContentTranslatedNameTesting(iterable $values): void
+    {
+        $repository = $this->getRepository();
+        $contentService = $repository->getContentService();
+        $locationService = $repository->getLocationService();
+        $contentTypeService = $repository->getContentTypeService();
+
+        $contentTypeCreateStruct = $contentTypeService->newContentTypeCreateStruct('content_translated_name_test');
+        $contentTypeCreateStruct->mainLanguageCode = 'eng-US';
+        $contentTypeCreateStruct->names = ['eng-US' => 'content_translated_name_test'];
+        $contentTypeCreateStruct->creatorId = 14;
+        $contentTypeCreateStruct->creationDate = new DateTime();
+        $contentTypeCreateStruct->nameSchema = '<value>';
+        $contentTypeCreateStruct->defaultAlwaysAvailable = true;
+
+        $fieldCreate = $contentTypeService->newFieldDefinitionCreateStruct('value', 'ibexa_string');
+        $fieldCreate->names = ['eng-US' => 'value'];
+        $fieldCreate->fieldGroup = 'main';
+        $fieldCreate->position = 1;
+        $fieldCreate->isTranslatable = true;
+
+        $contentTypeCreateStruct->addFieldDefinition($fieldCreate);
+
+        $contentGroup = $contentTypeService->loadContentTypeGroupByIdentifier('Content');
+        $contentTypeDraft = $contentTypeService->createContentType($contentTypeCreateStruct, [$contentGroup]);
+        $contentTypeService->publishContentTypeDraft($contentTypeDraft);
+        $contentType = $contentTypeService->loadContentType($contentTypeDraft->id);
+
+        foreach ($values as $remoteId => $translations) {
+            $contentCreateStruct = $contentService->newContentCreateStruct($contentType, 'eng-US');
+            $contentCreateStruct->remoteId = $remoteId;
+            $contentCreateStruct->alwaysAvailable = false;
+            foreach ($translations as $languageCode => $value) {
+                $this->createLanguageIfNotExists($languageCode, $languageCode);
+
+                $contentCreateStruct->setField('value', $value, $languageCode);
+            }
+
+            $locationCreateStruct = $locationService->newLocationCreateStruct(2);
+            $locationCreateStruct->remoteId = $remoteId;
+
+            $draft = $contentService->createContent(
+                $contentCreateStruct,
+                [
+                    $locationCreateStruct,
+                ]
+            );
+
+            $contentService->publishVersion($draft->getVersionInfo());
+        }
+
+        $this->refreshSearch($repository);
+    }
+}

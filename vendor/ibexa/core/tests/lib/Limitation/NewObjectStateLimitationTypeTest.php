@@ -1,0 +1,386 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Limitation;
+
+use Ibexa\Contracts\Core\Persistence\Content\ObjectState\Handler;
+use Ibexa\Contracts\Core\Persistence\Content\ObjectState\Handler as SPIHandler;
+use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
+use Ibexa\Contracts\Core\Repository\Exceptions\NotImplementedException;
+use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
+use Ibexa\Contracts\Core\Repository\Values\User\Limitation;
+use Ibexa\Contracts\Core\Repository\Values\User\Limitation\NewObjectStateLimitation;
+use Ibexa\Contracts\Core\Repository\Values\User\Limitation\ObjectStateLimitation;
+use Ibexa\Contracts\Core\Repository\Values\ValueObject;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
+use Ibexa\Core\Limitation\NewObjectStateLimitationType;
+use Ibexa\Core\Repository\Values\Content\Content;
+use Ibexa\Core\Repository\Values\Content\Location;
+use Ibexa\Core\Repository\Values\Content\VersionInfo;
+use Ibexa\Core\Repository\Values\ObjectState\ObjectState;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\MockObject\MockObject;
+
+/**
+ * Test Case for LimitationType.
+ */
+class NewObjectStateLimitationTypeTest extends Base
+{
+    /** @var Handler|MockObject */
+    private $objectStateHandlerMock;
+
+    /**
+     * Setup Handler mock.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->objectStateHandlerMock = $this->createMock(SPIHandler::class);
+    }
+
+    /**
+     * Tear down Handler mock.
+     */
+    protected function tearDown(): void
+    {
+        unset($this->objectStateHandlerMock);
+        parent::tearDown();
+    }
+
+    /**
+     * @return NewObjectStateLimitationType
+     */
+    public function testConstruct(): NewObjectStateLimitationType
+    {
+        return new NewObjectStateLimitationType($this->getPersistenceMock());
+    }
+
+    /**
+     * @return array
+     */
+    public static function providerForTestAcceptValue(): array
+    {
+        return [
+            [new NewObjectStateLimitation()],
+            [new NewObjectStateLimitation([])],
+            [new NewObjectStateLimitation(['limitationValues' => [0, PHP_INT_MAX, '2', 's3fdaf32r']])],
+        ];
+    }
+
+    /**
+     * @param NewObjectStateLimitation $limitation
+     * @param NewObjectStateLimitationType $limitationType
+     */
+    #[Depends('testConstruct')]
+    #[DataProvider('providerForTestAcceptValue')]
+    public function testAcceptValue(
+        NewObjectStateLimitation $limitation,
+        NewObjectStateLimitationType $limitationType
+    ): void {
+        $limitationType->acceptValue($limitation);
+    }
+
+    /**
+     * @return array
+     */
+    public static function providerForTestAcceptValueException(): array
+    {
+        return [
+            [new ObjectStateLimitation()],
+            [new NewObjectStateLimitation(['limitationValues' => [true]])],
+        ];
+    }
+
+    /**
+     * @param Limitation $limitation
+     * @param NewObjectStateLimitationType $limitationType
+     */
+    #[Depends('testConstruct')]
+    #[DataProvider('providerForTestAcceptValueException')]
+    public function testAcceptValueException(
+        Limitation $limitation,
+        NewObjectStateLimitationType $limitationType
+    ): void {
+        $this->expectException(InvalidArgumentException::class);
+
+        $limitationType->acceptValue($limitation);
+    }
+
+    /**
+     * @return array
+     */
+    public static function providerForTestValidatePass(): array
+    {
+        return [
+            [new NewObjectStateLimitation()],
+            [new NewObjectStateLimitation([])],
+            [new NewObjectStateLimitation(['limitationValues' => [2]])],
+        ];
+    }
+
+    /**
+     * @param NewObjectStateLimitation $limitation
+     */
+    #[DataProvider('providerForTestValidatePass')]
+    public function testValidatePass(NewObjectStateLimitation $limitation): void
+    {
+        if (!empty($limitation->limitationValues)) {
+            $this->getPersistenceMock()
+                ->expects($this->any())
+                ->method('objectStateHandler')
+                ->will($this->returnValue($this->objectStateHandlerMock));
+
+            $limitationValues = $limitation->limitationValues;
+            $matcher = $this->exactly(count($limitationValues));
+            $this->objectStateHandlerMock
+                ->expects($matcher)
+                ->method('load')
+                ->willReturnCallback(static function ($actualValue) use ($matcher, $limitationValues): void {
+                    self::assertSame($limitationValues[$matcher->numberOfInvocations() - 1], $actualValue);
+                });
+        }
+
+        // Need to create inline instead of depending on testConstruct() to get correct mock instance
+        $limitationType = $this->testConstruct();
+
+        $validationErrors = $limitationType->validate($limitation);
+        self::assertEmpty($validationErrors);
+    }
+
+    /**
+     * @return array
+     */
+    public static function providerForTestValidateError(): array
+    {
+        return [
+            [new NewObjectStateLimitation(), 0],
+            [new NewObjectStateLimitation(['limitationValues' => [0]]), 1],
+            [new NewObjectStateLimitation(['limitationValues' => [0, PHP_INT_MAX]]), 2],
+        ];
+    }
+
+    /**
+     * @param NewObjectStateLimitation $limitation
+     * @param int $errorCount
+     */
+    #[DataProvider('providerForTestValidateError')]
+    public function testValidateError(
+        NewObjectStateLimitation $limitation,
+        $errorCount
+    ): void {
+        if (!empty($limitation->limitationValues)) {
+            $this->getPersistenceMock()
+                ->expects($this->any())
+                ->method('objectStateHandler')
+                ->will($this->returnValue($this->objectStateHandlerMock));
+
+            $limitationValues = $limitation->limitationValues;
+            $matcher = $this->exactly(count($limitationValues));
+            $this->objectStateHandlerMock
+                ->expects($matcher)
+                ->method('load')
+                ->willReturnCallback(static function ($actualValue) use ($matcher, $limitationValues): void {
+                    $value = $limitationValues[$matcher->numberOfInvocations() - 1];
+                    self::assertSame($value, $actualValue);
+
+                    throw new NotFoundException('contentType', $value);
+                });
+        } else {
+            $this->getPersistenceMock()
+                ->expects($this->never())
+                ->method(self::anything());
+        }
+
+        // Need to create inline instead of depending on testConstruct() to get correct mock instance
+        $limitationType = $this->testConstruct();
+
+        $validationErrors = $limitationType->validate($limitation);
+        self::assertCount($errorCount, $validationErrors);
+    }
+
+    /**
+     * @param NewObjectStateLimitationType $limitationType
+     */
+    #[Depends('testConstruct')]
+    public function testBuildValue(NewObjectStateLimitationType $limitationType): void
+    {
+        $expected = ['test', 'test' => 9];
+        $value = $limitationType->buildValue($expected);
+
+        self::assertInstanceOf(NewObjectStateLimitation::class, $value);
+        self::assertIsArray($value->limitationValues);
+        self::assertEquals($expected, $value->limitationValues);
+    }
+
+    /**
+     * @return array
+     */
+    public static function providerForTestEvaluate(): array
+    {
+        return [
+            // ContentInfo, no access
+            [
+                'limitation' => new NewObjectStateLimitation(),
+                'object' => new ContentInfo(),
+                'targets' => [new ObjectState(['id' => 66])],
+                'expected' => false,
+            ],
+            // Content, no access
+            [
+                'limitation' => new NewObjectStateLimitation(['limitationValues' => [2]]),
+                'object' => new Content(),
+                'targets' => [new ObjectState(['id' => 66])],
+                'expected' => false,
+            ],
+            // Content, no access  (both must match!)
+            [
+                'limitation' => new NewObjectStateLimitation(['limitationValues' => [2, 22]]),
+                'object' => new Content(),
+                'targets' => [new ObjectState(['id' => 2]), new ObjectState(['id' => 66])],
+                'expected' => false,
+            ],
+            // ContentInfo, with access
+            [
+                'limitation' => new NewObjectStateLimitation(['limitationValues' => [66]]),
+                'object' => new ContentInfo(),
+                'targets' => [new ObjectState(['id' => 66])],
+                'expected' => true,
+            ],
+            // VersionInfo, with access
+            [
+                'limitation' => new NewObjectStateLimitation(['limitationValues' => [2, 66]]),
+                'object' => new VersionInfo(),
+                'targets' => [new ObjectState(['id' => 66])],
+                'expected' => true,
+            ],
+            // Content, with access
+            [
+                'limitation' => new NewObjectStateLimitation(['limitationValues' => [2, 66]]),
+                'object' => new Content(),
+                'targets' => [new ObjectState(['id' => 66]), new ObjectState(['id' => 2])],
+                'expected' => true,
+            ],
+        ];
+    }
+
+    #[DataProvider('providerForTestEvaluate')]
+    public function testEvaluate(
+        NewObjectStateLimitation $limitation,
+        ValueObject $object,
+        array $targets,
+        $expected
+    ): void {
+        // Need to create inline instead of depending on testConstruct() to get correct mock instance
+        $limitationType = $this->testConstruct();
+
+        $userMock = $this->getUserMock();
+        $userMock
+            ->expects($this->never())
+            ->method(self::anything());
+
+        $persistenceMock = $this->getPersistenceMock();
+        $persistenceMock
+            ->expects($this->never())
+            ->method(self::anything());
+
+        $value = $limitationType->evaluate(
+            $limitation,
+            $userMock,
+            $object,
+            $targets
+        );
+
+        self::assertIsBool($value);
+        self::assertEquals($expected, $value);
+    }
+
+    /**
+     * @return array
+     */
+    public static function providerForTestEvaluateInvalidArgument(): array
+    {
+        return [
+            // invalid limitation
+            [
+                'limitation' => new ObjectStateLimitation(),
+                'object' => new ContentInfo(),
+                'targets' => [new Location()],
+            ],
+            // invalid object
+            [
+                'limitation' => new NewObjectStateLimitation(),
+                'object' => new ObjectStateLimitation(),
+                'targets' => [new Location()],
+            ],
+            // empty targets
+            [
+                'limitation' => new NewObjectStateLimitation(),
+                'object' => new ObjectStateLimitation(),
+                'targets' => [],
+            ],
+        ];
+    }
+
+    #[DataProvider('providerForTestEvaluateInvalidArgument')]
+    public function testEvaluateInvalidArgument(
+        Limitation $limitation,
+        ValueObject $object,
+        array $targets
+    ): void {
+        $this->expectException(InvalidArgumentException::class);
+
+        // Need to create inline instead of depending on testConstruct() to get correct mock instance
+        $limitationType = $this->testConstruct();
+
+        $userMock = $this->getUserMock();
+        $userMock
+            ->expects($this->never())
+            ->method(self::anything());
+
+        $persistenceMock = $this->getPersistenceMock();
+        $persistenceMock
+            ->expects($this->never())
+            ->method(self::anything());
+
+        $v = $limitationType->evaluate(
+            $limitation,
+            $userMock,
+            $object,
+            $targets
+        );
+        var_dump($v); // intentional, debug in case no exception above
+    }
+
+    /**
+     * @param NewObjectStateLimitationType $limitationType
+     */
+    #[Depends('testConstruct')]
+    public function testGetCriterion(NewObjectStateLimitationType $limitationType): void
+    {
+        $this->expectException(NotImplementedException::class);
+
+        $limitationType->getCriterion(
+            new NewObjectStateLimitation([]),
+            $this->getUserMock()
+        );
+    }
+
+    /**
+     * @param NewObjectStateLimitationType $limitationType
+     */
+    #[Depends('testConstruct')]
+    public function testValueSchema(NewObjectStateLimitationType $limitationType): void
+    {
+        $this->expectException(NotImplementedException::class);
+
+        self::assertEquals(
+            [],
+            $limitationType->valueSchema()
+        );
+    }
+}

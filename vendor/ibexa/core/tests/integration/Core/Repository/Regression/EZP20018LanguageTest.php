@@ -1,0 +1,107 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Integration\Core\Repository\Regression;
+
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\LanguageCode;
+use Ibexa\Tests\Integration\Core\Repository\BaseTestCase;
+use Ibexa\Tests\Solr\SetupFactory\LegacySetupFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+
+/**
+ * Test case for language issues in EZP-20018.
+ *
+ * Issue EZP-20018
+ */
+#[CoversClass(LanguageCode::class)]
+class EZP20018LanguageTest extends BaseTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $repository = $this->getRepository();
+
+        // Loaded services
+        $contentService = $repository->getContentService();
+        $languageService = $repository->getContentLanguageService();
+
+        //Create Por-PT Language
+        $langCreateStruct = $languageService->newLanguageCreateStruct();
+        $langCreateStruct->languageCode = 'por-PT';
+        $langCreateStruct->name = 'Portuguese (portuguese)';
+        $langCreateStruct->enabled = true;
+
+        $languageService->createLanguage($langCreateStruct);
+
+        // Translate "Image" Folder name to por-PT
+        $objUpdateStruct = $contentService->newContentUpdateStruct();
+        $objUpdateStruct->initialLanguageCode = 'eng-GB';
+        $objUpdateStruct->setField('name', 'Imagens', 'por-PT');
+
+        // @todo Also test always available flag?
+        $draft = $contentService->updateContent(
+            $contentService->createContentDraft(
+                $contentService->loadContentInfo(49) // Images folder
+            )->getVersionInfo(),
+            $objUpdateStruct
+        );
+
+        $contentService->publishVersion(
+            $draft->getVersionInfo()
+        );
+
+        $this->refreshSearch($repository);
+    }
+
+    public function testSearchOnNotExistingLanguageGivesException(): void
+    {
+        $this->expectException(NotFoundException::class);
+
+        $setupFactory = $this->getSetupFactory();
+        if ($setupFactory instanceof LegacySetupFactory) {
+            self::markTestSkipped('Skipped on Solr as it is not clear that SPI search should have to validate Criterion values, in this case language code');
+        }
+
+        $query = new Query();
+        $query->filter = new LanguageCode(['nor-NO']);
+        $this->getRepository()->getSearchService()->findContent($query);
+    }
+
+    public function testSearchOnUsedLanguageGivesOneResult(): void
+    {
+        $query = new Query();
+        $query->filter = new LanguageCode(['por-PT'], false);
+        $results = $this->getRepository()->getSearchService()->findContent($query);
+
+        self::assertEquals(1, $results->totalCount);
+        self::assertCount(1, $results->searchHits);
+    }
+
+    public function testSearchOnStandardLanguageGivesManyResult(): void
+    {
+        $query = new Query();
+        $query->filter = new LanguageCode(['eng-GB'], false);
+        $query->limit = 50;
+        $results = $this->getRepository()->getSearchService()->findContent($query);
+
+        self::assertEquals(16, $results->totalCount);
+        self::assertEquals($results->totalCount, count($results->searchHits));
+    }
+
+    public function testSearchOnNotUsedInstalledLanguageGivesNoResult(): void
+    {
+        $query = new Query();
+        $query->filter = new LanguageCode(['eng-US'], false);
+        $results = $this->getRepository()->getSearchService()->findContent($query);
+
+        self::assertEquals(2, $results->totalCount);
+        self::assertEquals($results->totalCount, count($results->searchHits));
+    }
+}

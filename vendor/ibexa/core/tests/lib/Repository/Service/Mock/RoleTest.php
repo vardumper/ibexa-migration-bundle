@@ -1,0 +1,1097 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Repository\Service\Mock;
+
+use ArrayIterator;
+use Ibexa\Contracts\Core\Limitation\Type as SPIType;
+use Ibexa\Contracts\Core\Persistence\User as SPIUser;
+use Ibexa\Contracts\Core\Persistence\User\Role as SPIRole;
+use Ibexa\Contracts\Core\Repository\Exceptions\BadStateException;
+use Ibexa\Contracts\Core\Repository\Exceptions\LimitationValidationException;
+use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
+use Ibexa\Contracts\Core\Repository\Repository;
+use Ibexa\Contracts\Core\Repository\UserService;
+use Ibexa\Contracts\Core\Repository\Values\User\Limitation\RoleLimitation;
+use Ibexa\Contracts\Core\Repository\Values\User\PolicyCreateStruct;
+use Ibexa\Contracts\Core\Repository\Values\User\PolicyDraft;
+use Ibexa\Contracts\Core\Repository\Values\User\PolicyUpdateStruct;
+use Ibexa\Contracts\Core\Repository\Values\User\Role;
+use Ibexa\Contracts\Core\Repository\Values\User\RoleCreateStruct;
+use Ibexa\Contracts\Core\Repository\Values\User\RoleDraft;
+use Ibexa\Contracts\Core\Repository\Values\User\User;
+use Ibexa\Contracts\Core\Repository\Values\User\UserGroup;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
+use Ibexa\Core\Repository\Mapper\RoleDomainMapper;
+use Ibexa\Core\Repository\Permission\LimitationService;
+use Ibexa\Core\Repository\RoleService;
+use Ibexa\Tests\Core\Repository\Service\Mock\Base as BaseServiceMockTest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\MockObject\MockObject;
+
+#[CoversClass(RoleService::class)]
+#[CoversClass(LimitationService::class)]
+class RoleTest extends BaseServiceMockTest
+{
+    /**
+     * Test for the createRole() method.
+     */
+    public function testCreateRoleThrowsLimitationValidationException(): void
+    {
+        $this->expectException(LimitationValidationException::class);
+
+        $limitationMock = $this->createMock(RoleLimitation::class);
+        $limitationTypeMock = $this->createMock(SPIType::class);
+
+        $limitationMock->expects($this->any())
+            ->method('getIdentifier')
+            ->will($this->returnValue('mockIdentifier'));
+
+        $limitationTypeMock->expects($this->once())
+            ->method('acceptValue')
+            ->with(self::equalTo($limitationMock));
+        $limitationTypeMock->expects($this->once())
+            ->method('validate')
+            ->with(self::equalTo($limitationMock))
+            ->will($this->returnValue([42]));
+
+        $settings = [
+            'policyMap' => ['mockModule' => ['mockFunction' => ['mockIdentifier' => true]]],
+            'limitationTypes' => ['mockIdentifier' => $limitationTypeMock],
+        ];
+
+        $roleServiceMock = $this->getPartlyMockedRoleService(['loadRoleByIdentifier'], $settings);
+
+        /** @var RoleCreateStruct $roleCreateStructMock */
+        $roleCreateStructMock = $this->createMock(RoleCreateStruct::class);
+        $policyCreateStructMock = $this->createMock(PolicyCreateStruct::class);
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\PolicyCreateStruct $policyCreateStructMock */
+        $policyCreateStructMock->module = 'mockModule';
+        $policyCreateStructMock->function = 'mockFunction';
+        $roleCreateStructMock->identifier = 'mockIdentifier';
+        $roleServiceMock->expects($this->once())
+            ->method('loadRoleByIdentifier')
+            ->with(self::equalTo('mockIdentifier'))
+            ->will($this->throwException(new NotFoundException('Role', 'mockIdentifier')));
+
+        /* @var \PHPUnit\Framework\MockObject\MockObject $roleCreateStructMock */
+        $roleCreateStructMock->expects($this->once())
+            ->method('getPolicies')
+            ->will($this->returnValue([$policyCreateStructMock]));
+
+        /* @var \PHPUnit\Framework\MockObject\MockObject $policyCreateStructMock */
+        $policyCreateStructMock->expects($this->once())
+            ->method('getLimitations')
+            ->will($this->returnValue([$limitationMock]));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('create'),
+                self::equalTo($roleCreateStructMock)
+            )->will($this->returnValue(true));
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\RoleCreateStruct $roleCreateStructMock */
+        $roleServiceMock->createRole($roleCreateStructMock);
+    }
+
+    /**
+     * Test for the addPolicy() method.
+     */
+    public function testAddPolicyThrowsLimitationValidationException(): void
+    {
+        $this->expectException(LimitationValidationException::class);
+
+        $limitationMock = $this->createMock(RoleLimitation::class);
+        $limitationTypeMock = $this->createMock(SPIType::class);
+
+        $limitationTypeMock->expects($this->once())
+            ->method('acceptValue')
+            ->with(self::equalTo($limitationMock));
+        $limitationTypeMock->expects($this->once())
+            ->method('validate')
+            ->with(self::equalTo($limitationMock))
+            ->will($this->returnValue([42]));
+
+        $limitationMock->expects($this->any())
+            ->method('getIdentifier')
+            ->will($this->returnValue('mockIdentifier'));
+
+        $settings = [
+            'policyMap' => ['mockModule' => ['mockFunction' => ['mockIdentifier' => true]]],
+            'limitationTypes' => ['mockIdentifier' => $limitationTypeMock],
+        ];
+
+        $roleServiceMock = $this->getPartlyMockedRoleService(['loadRoleDraft'], $settings);
+
+        $roleDraftMock = $this->createMock(RoleDraft::class);
+        $policyCreateStructMock = $this->createMock(PolicyCreateStruct::class);
+
+        $roleDraftMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(42));
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\PolicyCreateStruct $policyCreateStructMock */
+        $policyCreateStructMock->module = 'mockModule';
+        $policyCreateStructMock->function = 'mockFunction';
+
+        $roleServiceMock->expects($this->once())
+            ->method('loadRoleDraft')
+            ->with(self::equalTo(42))
+            ->will($this->returnValue($roleDraftMock));
+
+        /* @var \PHPUnit\Framework\MockObject\MockObject $policyCreateStructMock */
+        $policyCreateStructMock->expects($this->once())
+            ->method('getLimitations')
+            ->will($this->returnValue([$limitationMock]));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('update'),
+                self::equalTo($roleDraftMock)
+            )->will($this->returnValue(true));
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Role $roleDraftMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\PolicyCreateStruct $policyCreateStructMock */
+        $roleServiceMock->addPolicyByRoleDraft($roleDraftMock, $policyCreateStructMock);
+    }
+
+    /**
+     * Test for the updatePolicyByRoleDraft() method.
+     */
+    public function testUpdatePolicyThrowsLimitationValidationException(): void
+    {
+        $this->expectException(LimitationValidationException::class);
+
+        $limitationMock = $this->createMock(RoleLimitation::class);
+        $limitationTypeMock = $this->createMock(SPIType::class);
+
+        $limitationTypeMock->expects($this->once())
+            ->method('acceptValue')
+            ->with(self::equalTo($limitationMock));
+        $limitationTypeMock->expects($this->once())
+            ->method('validate')
+            ->with(self::equalTo($limitationMock))
+            ->will($this->returnValue([42]));
+
+        $limitationMock->expects($this->any())
+            ->method('getIdentifier')
+            ->will($this->returnValue('mockIdentifier'));
+
+        $settings = [
+            'policyMap' => ['mockModule' => ['mockFunction' => ['mockIdentifier' => true]]],
+            'limitationTypes' => ['mockIdentifier' => $limitationTypeMock],
+        ];
+
+        $roleServiceMock = $this->getPartlyMockedRoleService(['loadRole'], $settings);
+
+        $roleDraftMock = self::createStub(RoleDraft::class);
+        $policyDraftMock = $this->createMock(PolicyDraft::class);
+        $policyUpdateStructMock = $this->createMock(PolicyUpdateStruct::class);
+
+        $policyDraftMock->expects($this->any())
+            ->method('__get')
+            ->will(
+                $this->returnCallback(
+                    static function ($propertyName): ?string {
+                        switch ($propertyName) {
+                            case 'module':
+                                return 'mockModule';
+                            case 'function':
+                                return 'mockFunction';
+                        }
+
+                        return null;
+                    }
+                )
+            );
+
+        /* @var \PHPUnit\Framework\MockObject\MockObject $policyCreateStructMock */
+        $policyUpdateStructMock->expects($this->once())
+            ->method('getLimitations')
+            ->will($this->returnValue([$limitationMock]));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('update'),
+                self::equalTo($roleDraftMock)
+            )->will($this->returnValue(true));
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Policy $policyDraftMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\PolicyUpdateStruct $policyUpdateStructMock */
+        $roleServiceMock->updatePolicyByRoleDraft(
+            $roleDraftMock,
+            $policyDraftMock,
+            $policyUpdateStructMock
+        );
+    }
+
+    /**
+     * Test for the assignRoleToUser() method.
+     */
+    public function testAssignRoleToUserThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $roleServiceMock = $this->getPartlyMockedRoleService();
+        /** @var Role $roleMock */
+        $roleMock = self::createStub(Role::class);
+        /** @var User $userMock */
+        $userMock = self::createStub(User::class);
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(false));
+
+        $roleServiceMock->assignRoleToUser($roleMock, $userMock, null);
+    }
+
+    /**
+     * Test for the assignRoleToUser() method.
+     */
+    public function testAssignRoleToUserThrowsLimitationValidationException(): void
+    {
+        $this->expectException(LimitationValidationException::class);
+
+        $limitationMock = $this->createMock(RoleLimitation::class);
+        $limitationTypeMock = $this->createMock(SPIType::class);
+
+        $limitationTypeMock->expects($this->once())
+            ->method('acceptValue')
+            ->with(self::equalTo($limitationMock));
+        $limitationTypeMock->expects($this->once())
+            ->method('validate')
+            ->with(self::equalTo($limitationMock))
+            ->will($this->returnValue([42]));
+
+        $limitationMock->expects($this->once())
+            ->method('getIdentifier')
+            ->will($this->returnValue('testIdentifier'));
+
+        $settings = [
+            'limitationTypes' => ['testIdentifier' => $limitationTypeMock],
+        ];
+
+        $roleServiceMock = $this->getPartlyMockedRoleService(null, $settings);
+
+        /** @var Role $roleMock */
+        $roleMock = self::createStub(Role::class);
+        /** @var User $userMock */
+        $userMock = self::createStub(User::class);
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Limitation\RoleLimitation $limitationMock */
+        $roleServiceMock->assignRoleToUser($roleMock, $userMock, $limitationMock);
+    }
+
+    /**
+     * Test for the assignRoleToUser() method.
+     */
+    public function testAssignRoleToUserThrowsBadStateException(): void
+    {
+        $this->expectException(BadStateException::class);
+
+        $roleServiceMock = $this->getPartlyMockedRoleService();
+        /** @var Role $roleMock */
+        $roleMock = self::createStub(Role::class);
+        /** @var User $userMock */
+        $userMock = self::createStub(User::class);
+        $limitationMock = $this->createMock(RoleLimitation::class);
+
+        $limitationMock->expects($this->once())
+            ->method('getIdentifier')
+            ->will($this->returnValue('testIdentifier'));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Limitation\RoleLimitation $limitationMock */
+        $roleServiceMock->assignRoleToUser($roleMock, $userMock, $limitationMock);
+    }
+
+    /**
+     * Test for the assignRoleToUser() method.
+     */
+    public function testAssignRoleToUser(): void
+    {
+        $limitationMock = $this->createMock(RoleLimitation::class);
+        $limitationTypeMock = $this->createMock(SPIType::class);
+
+        $limitationTypeMock->expects($this->once())
+            ->method('acceptValue')
+            ->with(self::equalTo($limitationMock));
+        $limitationTypeMock->expects($this->once())
+            ->method('validate')
+            ->with(self::equalTo($limitationMock))
+            ->will($this->returnValue([]));
+
+        $limitationMock->expects($this->exactly(2))
+            ->method('getIdentifier')
+            ->will($this->returnValue('testIdentifier'));
+
+        $settings = [
+            'limitationTypes' => ['testIdentifier' => $limitationTypeMock],
+        ];
+
+        $roleServiceMock = $this->getPartlyMockedRoleService(['checkAssignmentAndFilterLimitationValues'], $settings);
+
+        $repository = $this->getRepositoryMock();
+        $roleMock = $this->createMock(Role::class);
+        $userMock = $this->createMock(User::class);
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+
+        $userMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(24));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        $roleMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(42));
+
+        $userHandlerMock->expects($this->once())
+            ->method('loadRole')
+            ->with(self::equalTo(42))
+            ->will($this->returnValue(new SPIRole(['id' => 42])));
+
+        $userHandlerMock->expects($this->once())
+            ->method('load')
+            ->with(self::equalTo(24))
+            ->will($this->returnValue(new SPIUser(['id' => 24])));
+
+        $roleServiceMock->expects($this->once())
+            ->method('checkAssignmentAndFilterLimitationValues')
+            ->with(24, self::isInstanceOf(SPIRole::class), ['testIdentifier' => []])
+            ->will($this->returnValue(['testIdentifier' => []]));
+
+        $repository->expects($this->once())->method('beginTransaction');
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+        $userHandlerMock->expects($this->once())
+            ->method('assignRole')
+            ->with(
+                self::equalTo(24),
+                self::equalTo(42),
+                self::equalTo(['testIdentifier' => []])
+            );
+        $repository->expects($this->once())->method('commit');
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Role $roleMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\User $userMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Limitation\RoleLimitation $limitationMock */
+        $roleServiceMock->assignRoleToUser($roleMock, $userMock, $limitationMock);
+    }
+
+    /**
+     * Test for the assignRoleToUser() method.
+     */
+    public function testAssignRoleToUserWithNullLimitation(): void
+    {
+        $repository = $this->getRepositoryMock();
+        $roleServiceMock = $this->getPartlyMockedRoleService(['checkAssignmentAndFilterLimitationValues']);
+        $roleMock = $this->createMock(Role::class);
+        $userMock = $this->createMock(User::class);
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+
+        $userMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(24));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        $roleMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(42));
+
+        $userHandlerMock->expects($this->once())
+            ->method('loadRole')
+            ->with(self::equalTo(42))
+            ->will($this->returnValue(new SPIRole(['id' => 42])));
+
+        $userHandlerMock->expects($this->once())
+            ->method('load')
+            ->with(self::equalTo(24))
+            ->will($this->returnValue(new SPIUser(['id' => 24])));
+
+        $roleServiceMock->expects($this->once())
+            ->method('checkAssignmentAndFilterLimitationValues')
+            ->with(24, self::isInstanceOf(SPIRole::class), null)
+            ->will($this->returnValue(null));
+
+        $repository->expects($this->once())->method('beginTransaction');
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+        $userHandlerMock->expects($this->once())
+            ->method('assignRole')
+            ->with(
+                self::equalTo(24),
+                self::equalTo(42),
+                self::equalTo(null)
+            );
+        $repository->expects($this->once())->method('commit');
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Role $roleMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\User $userMock */
+        $roleServiceMock->assignRoleToUser($roleMock, $userMock, null);
+    }
+
+    /**
+     * Test for the assignRoleToUser() method.
+     */
+    public function testAssignRoleToUserWithRollback(): void
+    {
+        $this->expectException(\Exception::class);
+
+        $repository = $this->getRepositoryMock();
+        $roleServiceMock = $this->getPartlyMockedRoleService(['checkAssignmentAndFilterLimitationValues']);
+        $roleMock = $this->createMock(Role::class);
+        $userMock = $this->createMock(User::class);
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+
+        $userMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(24));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        $roleMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(42));
+
+        $userHandlerMock->expects($this->once())
+            ->method('loadRole')
+            ->with(self::equalTo(42))
+            ->will($this->returnValue(new SPIRole(['id' => 42])));
+
+        $userHandlerMock->expects($this->once())
+            ->method('load')
+            ->with(self::equalTo(24))
+            ->will($this->returnValue(new SPIUser(['id' => 24])));
+
+        $roleServiceMock->expects($this->once())
+            ->method('checkAssignmentAndFilterLimitationValues')
+            ->with(24, self::isInstanceOf(SPIRole::class), null)
+            ->will($this->returnValue(null));
+
+        $repository->expects($this->once())->method('beginTransaction');
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+        $userHandlerMock->expects($this->once())
+            ->method('assignRole')
+            ->with(
+                self::equalTo(24),
+                self::equalTo(42),
+                self::equalTo(null)
+            )->will($this->throwException(new \Exception()));
+        $repository->expects($this->once())->method('rollback');
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Role $roleMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\User $userMock */
+        $roleServiceMock->assignRoleToUser($roleMock, $userMock, null);
+    }
+
+    /**
+     * Test for the assignRoleToUserGroup() method.
+     */
+    public function testAssignRoleToUserGroupThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $repository = $this->getRepositoryMock();
+        $roleServiceMock = $this->getPartlyMockedRoleService();
+        /** @var Role $roleMock */
+        $roleMock = self::createStub(Role::class);
+        /** @var UserGroup $userGroupMock */
+        $userGroupMock = self::createStub(UserGroup::class);
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userGroupMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(false));
+
+        $roleServiceMock->assignRoleToUserGroup($roleMock, $userGroupMock, null);
+    }
+
+    /**
+     * Test for the assignRoleToUserGroup() method.
+     */
+    public function testAssignRoleToUserGroupThrowsLimitationValidationException(): void
+    {
+        $this->expectException(LimitationValidationException::class);
+
+        $limitationMock = $this->createMock(RoleLimitation::class);
+        $limitationTypeMock = $this->createMock(SPIType::class);
+
+        $limitationTypeMock->expects($this->once())
+            ->method('acceptValue')
+            ->with(self::equalTo($limitationMock));
+        $limitationTypeMock->expects($this->once())
+            ->method('validate')
+            ->with(self::equalTo($limitationMock))
+            ->will($this->returnValue([42]));
+
+        $limitationMock->expects($this->once())
+            ->method('getIdentifier')
+            ->will($this->returnValue('testIdentifier'));
+
+        $settings = [
+            'limitationTypes' => ['testIdentifier' => $limitationTypeMock],
+        ];
+
+        $roleServiceMock = $this->getPartlyMockedRoleService(null, $settings);
+
+        $repository = $this->getRepositoryMock();
+        /** @var Role $roleMock */
+        $roleMock = self::createStub(Role::class);
+        /** @var UserGroup $userGroupMock */
+        $userGroupMock = self::createStub(UserGroup::class);
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userGroupMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Limitation\RoleLimitation $limitationMock */
+        $roleServiceMock->assignRoleToUserGroup($roleMock, $userGroupMock, $limitationMock);
+    }
+
+    /**
+     * Test for the assignRoleToUserGroup() method.
+     */
+    public function testAssignRoleGroupToUserThrowsBadStateException(): void
+    {
+        $this->expectException(BadStateException::class);
+
+        $repository = $this->getRepositoryMock();
+        $roleServiceMock = $this->getPartlyMockedRoleService();
+        /** @var Role $roleMock */
+        $roleMock = self::createStub(Role::class);
+        /** @var UserGroup $userGroupMock */
+        $userGroupMock = self::createStub(UserGroup::class);
+        $limitationMock = $this->createMock(RoleLimitation::class);
+
+        $limitationMock->expects($this->once())
+            ->method('getIdentifier')
+            ->will($this->returnValue('testIdentifier'));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userGroupMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Limitation\RoleLimitation $limitationMock */
+        $roleServiceMock->assignRoleToUserGroup($roleMock, $userGroupMock, $limitationMock);
+    }
+
+    /**
+     * Test for the assignRoleToUserGroup() method.
+     */
+    public function testAssignRoleToUserGroup(): void
+    {
+        $limitationMock = $this->createMock(RoleLimitation::class);
+        $limitationTypeMock = $this->createMock(SPIType::class);
+
+        $limitationTypeMock->expects($this->once())
+            ->method('acceptValue')
+            ->with(self::equalTo($limitationMock));
+        $limitationTypeMock->expects($this->once())
+            ->method('validate')
+            ->with(self::equalTo($limitationMock))
+            ->will($this->returnValue([]));
+
+        $limitationMock->expects($this->exactly(2))
+            ->method('getIdentifier')
+            ->will($this->returnValue('testIdentifier'));
+
+        $settings = [
+            'limitationTypes' => ['testIdentifier' => $limitationTypeMock],
+        ];
+
+        $roleServiceMock = $this->getPartlyMockedRoleService(['checkAssignmentAndFilterLimitationValues'], $settings);
+
+        $repository = $this->getRepositoryMock();
+        $roleMock = $this->createMock(Role::class);
+        $userGroupMock = $this->createMock(UserGroup::class);
+        $userServiceMock = $this->createMock(UserService::class);
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+
+        $repository->expects($this->once())
+            ->method('getUserService')
+            ->will($this->returnValue($userServiceMock));
+        $userGroupMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(24));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userGroupMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        $roleMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(42));
+
+        $userHandlerMock->expects($this->once())
+            ->method('loadRole')
+            ->with(self::equalTo(42))
+            ->will($this->returnValue(new SPIRole(['id' => 42])));
+
+        $userServiceMock->expects($this->once())
+            ->method('loadUserGroup')
+            ->with(self::equalTo(24))
+            ->will($this->returnValue($userGroupMock));
+
+        $roleServiceMock->expects($this->once())
+            ->method('checkAssignmentAndFilterLimitationValues')
+            ->with(24, self::isInstanceOf(SPIRole::class), ['testIdentifier' => []])
+            ->will($this->returnValue(['testIdentifier' => []]));
+
+        $repository->expects($this->once())->method('beginTransaction');
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+        $userHandlerMock->expects($this->once())
+            ->method('assignRole')
+            ->with(
+                self::equalTo(24),
+                self::equalTo(42),
+                self::equalTo(['testIdentifier' => []])
+            );
+        $repository->expects($this->once())->method('commit');
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Role $roleMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\UserGroup $userGroupMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Limitation\RoleLimitation $limitationMock */
+        $roleServiceMock->assignRoleToUserGroup($roleMock, $userGroupMock, $limitationMock);
+    }
+
+    /**
+     * Test for the assignRoleToUserGroup() method.
+     */
+    public function testAssignRoleToUserGroupWithNullLimitation(): void
+    {
+        $repository = $this->getRepositoryMock();
+        $roleServiceMock = $this->getPartlyMockedRoleService(['checkAssignmentAndFilterLimitationValues']);
+        $roleMock = $this->createMock(Role::class);
+        $userGroupMock = $this->createMock(UserGroup::class);
+        $userServiceMock = $this->createMock(UserService::class);
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+
+        $repository->expects($this->once())
+            ->method('getUserService')
+            ->will($this->returnValue($userServiceMock));
+        $userGroupMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(24));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userGroupMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        $roleMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(42));
+
+        $userHandlerMock->expects($this->once())
+            ->method('loadRole')
+            ->with(self::equalTo(42))
+            ->will($this->returnValue(new SPIRole(['id' => 42])));
+
+        $userServiceMock->expects($this->once())
+            ->method('loadUserGroup')
+            ->with(self::equalTo(24))
+            ->will($this->returnValue($userGroupMock));
+
+        $roleServiceMock->expects($this->once())
+            ->method('checkAssignmentAndFilterLimitationValues')
+            ->with(24, self::isInstanceOf(SPIRole::class), null)
+            ->will($this->returnValue(null));
+
+        $repository->expects($this->once())->method('beginTransaction');
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+        $userHandlerMock->expects($this->once())
+            ->method('assignRole')
+            ->with(
+                self::equalTo(24),
+                self::equalTo(42),
+                self::equalTo(null)
+            );
+        $repository->expects($this->once())->method('commit');
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Role $roleMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\UserGroup $userGroupMock */
+        $roleServiceMock->assignRoleToUserGroup($roleMock, $userGroupMock, null);
+    }
+
+    /**
+     * Test for the assignRoleToUserGroup() method.
+     */
+    public function testAssignRoleToUserGroupWithRollback(): void
+    {
+        $this->expectException(\Exception::class);
+
+        $repository = $this->getRepositoryMock();
+        $roleServiceMock = $this->getPartlyMockedRoleService(['checkAssignmentAndFilterLimitationValues']);
+        $roleMock = $this->createMock(Role::class);
+        $userGroupMock = $this->createMock(UserGroup::class);
+        $userServiceMock = $this->createMock(UserService::class);
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+
+        $repository->expects($this->once())
+            ->method('getUserService')
+            ->will($this->returnValue($userServiceMock));
+        $userGroupMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(24));
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('assign'),
+                self::equalTo($userGroupMock),
+                self::equalTo([$roleMock])
+            )->will($this->returnValue(true));
+
+        $roleMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->will($this->returnValue(42));
+
+        $userHandlerMock->expects($this->once())
+            ->method('loadRole')
+            ->with(self::equalTo(42))
+            ->will($this->returnValue(new SPIRole(['id' => 42])));
+
+        $userServiceMock->expects($this->once())
+            ->method('loadUserGroup')
+            ->with(self::equalTo(24))
+            ->will($this->returnValue($userGroupMock));
+
+        $roleServiceMock->expects($this->once())
+            ->method('checkAssignmentAndFilterLimitationValues')
+            ->with(24, self::isInstanceOf(SPIRole::class), null)
+            ->will($this->returnValue(null));
+
+        $repository->expects($this->once())->method('beginTransaction');
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+        $userHandlerMock->expects($this->once())
+            ->method('assignRole')
+            ->with(
+                self::equalTo(24),
+                self::equalTo(42),
+                self::equalTo(null)
+            )->will($this->throwException(new \Exception()));
+        $repository->expects($this->once())->method('rollback');
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Role $roleMock */
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\UserGroup $userGroupMock */
+        $roleServiceMock->assignRoleToUserGroup($roleMock, $userGroupMock, null);
+    }
+
+    public function testRemovePolicyByRoleDraftThrowsUnauthorizedException(): void
+    {
+        $this->expectException(UnauthorizedException::class);
+
+        $roleDraftMock = self::createStub(RoleDraft::class);
+        $roleDomainMapper = $this->createMock(RoleDomainMapper::class);
+        $roleDomainMapper
+            ->method('buildDomainRoleObject')
+            ->willReturn($roleDraftMock);
+
+        $roleServiceMock = $this->getPartlyMockedRoleService(null, [], $roleDomainMapper);
+        $policyDraftMock = $this->createMock(PolicyDraft::class);
+
+        $policyDraftMock->expects($this->any())
+            ->method('__get')
+            ->will(
+                $this->returnValueMap(
+                    [
+                        ['roleId', 17],
+                    ]
+                )
+            );
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('update'),
+                self::equalTo($roleDraftMock)
+            )->will($this->returnValue(false));
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Policy $policyMock */
+        $roleServiceMock->removePolicyByRoleDraft($roleDraftMock, $policyDraftMock);
+    }
+
+    /**
+     * Test for the removePolicyByRoleDraft() method.
+     */
+    public function testRemovePolicyByRoleDraftWithRollback(): void
+    {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Handler threw an exception');
+
+        $repository = $this->getRepositoryMock();
+        $roleDraftMock = $this->createMock(RoleDraft::class);
+        $roleDraftMock->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->willReturn(17);
+
+        $roleDomainMapper = $this->createMock(RoleDomainMapper::class);
+        $roleDomainMapper
+            ->method('buildDomainRoleObject')
+            ->willReturn($roleDraftMock);
+        $roleServiceMock = $this->getPartlyMockedRoleService(null, [], $roleDomainMapper);
+
+        $policyDraftMock = $this->createMock(PolicyDraft::class);
+        $policyDraftMock->expects($this->any())
+            ->method('__get')
+            ->will(
+                $this->returnValueMap(
+                    [
+                        ['id', 42],
+                        ['roleId', 17],
+                    ]
+                )
+            );
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('update'),
+                self::equalTo($roleDraftMock)
+            )->will($this->returnValue(true));
+
+        $repository->expects($this->once())->method('beginTransaction');
+
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+
+        $userHandlerMock->expects($this->once())
+            ->method('deletePolicy')
+            ->with(
+                self::equalTo(42)
+            )->will($this->throwException(new \Exception('Handler threw an exception')));
+
+        $repository->expects($this->once())->method('rollback');
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\Policy $policyDraftMock */
+        $roleServiceMock->removePolicyByRoleDraft($roleDraftMock, $policyDraftMock);
+    }
+
+    public function testRemovePolicyByRoleDraft(): void
+    {
+        $repository = $this->getRepositoryMock();
+        $roleDraftMock = $this->createMock(RoleDraft::class);
+        $roleDraftMock
+            ->expects($this->any())
+            ->method('__get')
+            ->with('id')
+            ->willReturn(17);
+
+        $roleDomainMapper = $this->createMock(RoleDomainMapper::class);
+        $roleDomainMapper
+            ->method('buildDomainRoleObject')
+            ->willReturn($roleDraftMock);
+
+        $roleServiceMock = $this->getPartlyMockedRoleService(['loadRoleDraft'], [], $roleDomainMapper);
+
+        $policyDraftMock = $this->createMock(PolicyDraft::class);
+        $policyDraftMock->expects($this->any())
+            ->method('__get')
+            ->will(
+                $this->returnValueMap(
+                    [
+                        ['id', 42],
+                        ['roleId', 17],
+                    ]
+                )
+            );
+
+        $permissionResolverMock = $this->getPermissionResolverMock();
+        $permissionResolverMock->expects($this->once())
+            ->method('canUser')
+            ->with(
+                self::equalTo('role'),
+                self::equalTo('update'),
+                self::equalTo($roleDraftMock)
+            )->will($this->returnValue(true));
+
+        $repository->expects($this->once())->method('beginTransaction');
+
+        $userHandlerMock = $this->getPersistenceMockHandler('User\\Handler');
+
+        $userHandlerMock->expects($this->once())
+            ->method('deletePolicy')
+            ->with(
+                self::equalTo(42)
+            );
+
+        $roleServiceMock->expects($this->once())
+            ->method('loadRoleDraft')
+            ->with(self::equalTo(17))
+            ->will($this->returnValue($roleDraftMock));
+
+        $repository->expects($this->once())->method('commit');
+
+        /* @var \Ibexa\Contracts\Core\Repository\Values\User\PolicyDraft $policyDraftMock */
+        $roleServiceMock->removePolicyByRoleDraft($roleDraftMock, $policyDraftMock);
+    }
+
+    /** @var RoleService */
+    protected $partlyMockedRoleService;
+
+    /**
+     * Returns the role service to test with $methods mocked.
+     *
+     * Injected Repository comes from {@see getRepositoryMock()} and persistence handler from {@see getPersistenceMock()}
+     *
+     * @param string[] $methods
+     * @param array $settings
+     * @param RoleDomainMapper|null $roleDomainMapper
+     *
+     * @return RoleService|MockObject
+     */
+    protected function getPartlyMockedRoleService(
+        ?array $methods = null,
+        array $settings = [],
+        ?RoleDomainMapper $roleDomainMapper = null
+    ) {
+        if (!isset($this->partlyMockedRoleService) || !empty($settings) || $roleDomainMapper) {
+            $limitationService = new LimitationService(
+                new ArrayIterator($settings['limitationTypes'] ?? [])
+            );
+            if ($roleDomainMapper === null) {
+                $roleDomainMapper = $this->getMockBuilder(RoleDomainMapper::class)
+                    ->setConstructorArgs([$limitationService])
+                    ->getMock();
+            }
+
+            $this->partlyMockedRoleService = $this->getMockBuilder(RoleService::class)
+                ->setConstructorArgs(
+                    [
+                        $this->getRepositoryMock(),
+                        $this->getPersistenceMockHandler('User\\Handler'),
+                        $limitationService,
+                        $roleDomainMapper,
+                        $settings,
+                    ]
+                )
+                ->onlyMethods(array_values($methods ?? []))
+                ->getMock();
+        }
+
+        return $this->partlyMockedRoleService;
+    }
+
+    /**
+     * @return Repository|MockObject
+     */
+    protected function getRepositoryMock(): Repository
+    {
+        $repositoryMock = parent::getRepositoryMock();
+        $repositoryMock
+            ->expects($this->any())
+            ->method('getPermissionResolver')
+            ->willReturn($this->getPermissionResolverMock());
+
+        return $repositoryMock;
+    }
+}

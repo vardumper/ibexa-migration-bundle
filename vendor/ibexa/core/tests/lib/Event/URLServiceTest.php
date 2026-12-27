@@ -1,0 +1,120 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Event;
+
+use Ibexa\Contracts\Core\Repository\Events\URL\BeforeUpdateUrlEvent;
+use Ibexa\Contracts\Core\Repository\Events\URL\UpdateUrlEvent;
+use Ibexa\Contracts\Core\Repository\URLService as URLServiceInterface;
+use Ibexa\Contracts\Core\Repository\Values\URL\URL;
+use Ibexa\Contracts\Core\Repository\Values\URL\URLUpdateStruct;
+use Ibexa\Core\Event\URLService;
+
+class URLServiceTest extends AbstractServiceTestCase
+{
+    public function testUpdateUrlEvents(): void
+    {
+        $traceableEventDispatcher = $this->getEventDispatcher(
+            BeforeUpdateUrlEvent::class,
+            UpdateUrlEvent::class
+        );
+
+        $parameters = [
+            self::createStub(URL::class),
+            self::createStub(URLUpdateStruct::class),
+        ];
+
+        $updatedUrl = self::createStub(URL::class);
+        $innerServiceMock = $this->createMock(URLServiceInterface::class);
+        $innerServiceMock->method('updateUrl')->willReturn($updatedUrl);
+
+        $service = new URLService($innerServiceMock, $traceableEventDispatcher);
+        $result = $service->updateUrl(...$parameters);
+
+        $calledListeners = $this->getListenersStack($traceableEventDispatcher->getCalledListeners());
+
+        self::assertSame($updatedUrl, $result);
+        self::assertSame($calledListeners, [
+            [BeforeUpdateUrlEvent::class, 0],
+            [UpdateUrlEvent::class, 0],
+        ]);
+        self::assertSame([], $traceableEventDispatcher->getNotCalledListeners());
+    }
+
+    public function testReturnUpdateUrlResultInBeforeEvents(): void
+    {
+        $traceableEventDispatcher = $this->getEventDispatcher(
+            BeforeUpdateUrlEvent::class,
+            UpdateUrlEvent::class
+        );
+
+        $parameters = [
+            self::createStub(URL::class),
+            self::createStub(URLUpdateStruct::class),
+        ];
+
+        $updatedUrl = self::createStub(URL::class);
+        $eventUpdatedUrl = self::createStub(URL::class);
+        $innerServiceMock = $this->createMock(URLServiceInterface::class);
+        $innerServiceMock->method('updateUrl')->willReturn($updatedUrl);
+
+        $traceableEventDispatcher->addListener(BeforeUpdateUrlEvent::class, static function (BeforeUpdateUrlEvent $event) use ($eventUpdatedUrl): void {
+            $event->setUpdatedUrl($eventUpdatedUrl);
+        }, 10);
+
+        $service = new URLService($innerServiceMock, $traceableEventDispatcher);
+        $result = $service->updateUrl(...$parameters);
+
+        $calledListeners = $this->getListenersStack($traceableEventDispatcher->getCalledListeners());
+
+        self::assertSame($eventUpdatedUrl, $result);
+        self::assertSame($calledListeners, [
+            [BeforeUpdateUrlEvent::class, 10],
+            [BeforeUpdateUrlEvent::class, 0],
+            [UpdateUrlEvent::class, 0],
+        ]);
+        self::assertSame([], $traceableEventDispatcher->getNotCalledListeners());
+    }
+
+    public function testUpdateUrlStopPropagationInBeforeEvents(): void
+    {
+        $traceableEventDispatcher = $this->getEventDispatcher(
+            BeforeUpdateUrlEvent::class,
+            UpdateUrlEvent::class
+        );
+
+        $parameters = [
+            self::createStub(URL::class),
+            self::createStub(URLUpdateStruct::class),
+        ];
+
+        $updatedUrl = self::createStub(URL::class);
+        $eventUpdatedUrl = self::createStub(URL::class);
+        $innerServiceMock = $this->createMock(URLServiceInterface::class);
+        $innerServiceMock->method('updateUrl')->willReturn($updatedUrl);
+
+        $traceableEventDispatcher->addListener(BeforeUpdateUrlEvent::class, static function (BeforeUpdateUrlEvent $event) use ($eventUpdatedUrl): void {
+            $event->setUpdatedUrl($eventUpdatedUrl);
+            $event->stopPropagation();
+        }, 10);
+
+        $service = new URLService($innerServiceMock, $traceableEventDispatcher);
+        $result = $service->updateUrl(...$parameters);
+
+        $calledListeners = $this->getListenersStack($traceableEventDispatcher->getCalledListeners());
+        $notCalledListeners = $this->getListenersStack($traceableEventDispatcher->getNotCalledListeners());
+
+        self::assertSame($eventUpdatedUrl, $result);
+        self::assertSame($calledListeners, [
+            [BeforeUpdateUrlEvent::class, 10],
+        ]);
+        self::assertSame($notCalledListeners, [
+            [BeforeUpdateUrlEvent::class, 0],
+            [UpdateUrlEvent::class, 0],
+        ]);
+    }
+}

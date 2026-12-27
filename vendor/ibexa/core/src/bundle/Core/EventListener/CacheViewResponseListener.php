@@ -1,0 +1,54 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Bundle\Core\EventListener;
+
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\MVC\Symfony\View\CachableView;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
+
+/**
+ * Configures the Response cache properties.
+ */
+class CacheViewResponseListener implements EventSubscriberInterface
+{
+    /** @var ConfigResolverInterface */
+    private $configResolver;
+
+    public function __construct(ConfigResolverInterface $configResolver)
+    {
+        $this->configResolver = $configResolver;
+    }
+
+    public static function getSubscribedEvents(): array
+    {
+        return [KernelEvents::RESPONSE => 'configureCache'];
+    }
+
+    public function configureCache(ResponseEvent $event)
+    {
+        if (!($view = $event->getRequest()->attributes->get('view')) instanceof CachableView) {
+            return;
+        }
+
+        $isViewCacheEnabled = $this->configResolver->getParameter('content.view_cache');
+        if (!$isViewCacheEnabled || !$view->isCacheEnabled()) {
+            return;
+        }
+
+        $response = $event->getResponse();
+
+        $response->setPublic();
+
+        $isTtlCacheEnabled = $this->configResolver->getParameter('content.ttl_cache');
+        if ($isTtlCacheEnabled && !$response->headers->hasCacheControlDirective('s-maxage')) {
+            $response->setSharedMaxAge((int) $this->configResolver->getParameter('content.default_ttl'));
+        }
+    }
+}

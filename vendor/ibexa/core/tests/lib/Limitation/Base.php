@@ -1,0 +1,72 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Limitation;
+
+use Ibexa\Contracts\Core\Persistence\Handler as SPIHandler;
+use Ibexa\Contracts\Core\Repository\Values\User\User as APIUser;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+abstract class Base extends TestCase
+{
+    /** @var SPIHandler|MockObject */
+    private $persistenceHandlerMock;
+
+    /** @var APIUser|MockObject */
+    private $userMock;
+
+    /**
+     * @param array $mockMethods For specifying the methods to mock, all by default
+     *
+     * @return SPIHandler|MockObject
+     */
+    public function getPersistenceMock(array $mockMethods = [])
+    {
+        if ($this->persistenceHandlerMock !== null) {
+            return $this->persistenceHandlerMock;
+        }
+
+        return $this->persistenceHandlerMock = $this->createMock(SPIHandler::class);
+    }
+
+    /**
+     * @param array $mockMethods For specifying the methods to mock, all by default
+     *
+     * @return APIUser|MockObject
+     */
+    public function getUserMock(array $mockMethods = [])
+    {
+        if ($this->userMock !== null) {
+            return $this->userMock;
+        }
+
+        $builder = $this->getMockBuilder(APIUser::class)
+            ->setConstructorArgs([]);
+        if ($mockMethods !== []) {
+            $builder->onlyMethods(array_values($mockMethods));
+        }
+
+        return $this->userMock = $builder->getMock();
+    }
+
+    /**
+     * unset properties.
+     */
+    protected function tearDown(): void
+    {
+        if ($this->persistenceHandlerMock !== null) {
+            unset($this->persistenceHandlerMock);
+        }
+
+        if ($this->userMock !== null) {
+            unset($this->userMock);
+        }
+
+        parent::tearDown();
+    }
+}

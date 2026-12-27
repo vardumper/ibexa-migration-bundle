@@ -1,0 +1,194 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Base\Container\Compiler\Storage;
+
+use Ibexa\Core\Base\Container\Compiler\Storage\ExternalStorageRegistryPass;
+use Ibexa\Core\Persistence\Legacy\Content\StorageRegistry;
+use Ibexa\Tests\Core\Base\Container\Compiler\Stubs\GatewayBasedStorageHandler;
+use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractCompilerPassTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\DependencyInjection\Reference;
+
+class ExternalStorageRegistryPassTest extends AbstractCompilerPassTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setDefinition(StorageRegistry::class, new Definition());
+    }
+
+    protected function registerCompilerPass(ContainerBuilder $container): void
+    {
+        $container->addCompilerPass(new ExternalStorageRegistryPass());
+    }
+
+    #[DataProvider('externalStorageHandlerTagsProvider')]
+    public function testRegisterExternalStorageHandler(string $tag): void
+    {
+        $def = new Definition();
+        $fieldTypeIdentifier = 'field_type_identifier';
+        $def->addTag($tag, ['alias' => $fieldTypeIdentifier]);
+        $serviceId = 'some_service_id';
+        $this->setDefinition($serviceId, $def);
+
+        $this->compile();
+
+        $this->assertContainerBuilderHasServiceDefinitionWithMethodCall(
+            StorageRegistry::class,
+            'register',
+            [$fieldTypeIdentifier, new Reference($serviceId)]
+        );
+    }
+
+    #[DataProvider('externalStorageHandlerTagsProvider')]
+    public function testRegisterExternalStorageHandlerNoAlias(string $tag): void
+    {
+        $this->expectException(\LogicException::class);
+
+        $def = new Definition();
+        $fieldTypeIdentifier = 'field_type_identifier';
+        $def->addTag($tag);
+        $serviceId = 'some_service_id';
+        $this->setDefinition($serviceId, $def);
+
+        $this->compile();
+
+        $this->assertContainerBuilderHasServiceDefinitionWithMethodCall(
+            StorageRegistry::class,
+            'register',
+            [$fieldTypeIdentifier, new Reference($serviceId)]
+        );
+    }
+
+    #[DataProvider('externalStorageHandlerGatewayTagsProvider')]
+    public function testRegisterExternalStorageHandlerWithGateway(string $tag): void
+    {
+        $handlerDef = new Definition();
+        $handlerDef->setClass(GatewayBasedStorageHandler::class);
+        $fieldTypeIdentifier = 'field_type_identifier';
+        $handlerDef->addTag(ExternalStorageRegistryPass::EXTERNAL_STORAGE_HANDLER_SERVICE_TAG, [
+            'alias' => $fieldTypeIdentifier,
+        ]);
+        $storageHandlerServiceId = 'external_storage_handler_id';
+        $this->setDefinition($storageHandlerServiceId, $handlerDef);
+
+        $gatewayDef = new Definition();
+        $gatewayIdentifier = 'DoctrineStorage';
+        $gatewayDef->addTag($tag, [
+            'alias' => $fieldTypeIdentifier,
+            'identifier' => $gatewayIdentifier,
+        ]);
+        $gatewayServiceId = 'gateway_service';
+        $this->setDefinition($gatewayServiceId, $gatewayDef);
+
+        $this->compile();
+
+        $this->assertContainerBuilderHasServiceDefinitionWithMethodCall(
+            StorageRegistry::class,
+            'register',
+            [$fieldTypeIdentifier, new Reference($storageHandlerServiceId)]
+        );
+    }
+
+    #[DataProvider('externalStorageHandlerGatewayTagsProvider')]
+    public function testRegisterExternalStorageHandlerWithoutRegisteredGateway(string $tag): void
+    {
+        $this->expectException(\LogicException::class);
+
+        $handlerDef = new Definition();
+        $handlerDef->setClass(GatewayBasedStorageHandler::class);
+        $fieldTypeIdentifier = 'field_type_identifier';
+        $handlerDef->addTag($tag, [
+            'alias' => $fieldTypeIdentifier,
+        ]);
+        $storageHandlerServiceId = 'external_storage_handler_id';
+        $this->setDefinition($storageHandlerServiceId, $handlerDef);
+
+        $this->compile();
+
+        $this->assertContainerBuilderHasServiceDefinitionWithMethodCall(
+            StorageRegistry::class,
+            'register',
+            [$fieldTypeIdentifier, new Reference($storageHandlerServiceId)]
+        );
+    }
+
+    #[DataProvider('externalStorageHandlerGatewayTagsProvider')]
+    public function testRegisterExternalStorageHandlerWithGatewayNoAlias(string $tag): void
+    {
+        $this->expectException(\LogicException::class);
+
+        $handlerDef = new Definition();
+        $handlerDef->setClass(GatewayBasedStorageHandler::class);
+        $fieldTypeIdentifier = 'field_type_identifier';
+        $handlerDef->addTag(ExternalStorageRegistryPass::EXTERNAL_STORAGE_HANDLER_SERVICE_TAG, [
+            'alias' => $fieldTypeIdentifier,
+        ]);
+        $storageHandlerServiceId = 'external_storage_handler_id';
+        $this->setDefinition($storageHandlerServiceId, $handlerDef);
+
+        $gatewayDef = new Definition();
+        $gatewayIdentifier = 'DoctrineStorage';
+        $gatewayDef->addTag($tag);
+        $gatewayServiceId = 'gateway_service';
+        $this->setDefinition($gatewayServiceId, $gatewayDef);
+
+        $this->compile();
+
+        $this->assertContainerBuilderHasServiceDefinitionWithMethodCall(
+            StorageRegistry::class,
+            'register',
+            [$fieldTypeIdentifier, new Reference($storageHandlerServiceId)]
+        );
+    }
+
+    #[DataProvider('externalStorageHandlerGatewayTagsProvider')]
+    public function testRegisterExternalStorageHandlerWithGatewayNoIdentifier(string $tag): void
+    {
+        $this->expectException(\LogicException::class);
+
+        $handlerDef = new Definition();
+        $handlerDef->setClass(GatewayBasedStorageHandler::class);
+        $fieldTypeIdentifier = 'field_type_identifier';
+        $handlerDef->addTag(ExternalStorageRegistryPass::EXTERNAL_STORAGE_HANDLER_SERVICE_TAG, [
+            'alias' => $fieldTypeIdentifier,
+        ]);
+        $storageHandlerServiceId = 'external_storage_handler_id';
+        $this->setDefinition($storageHandlerServiceId, $handlerDef);
+
+        $gatewayDef = new Definition();
+        $gatewayIdentifier = 'DoctrineStorage';
+        $gatewayDef->addTag($tag, ['alias' => $fieldTypeIdentifier]);
+        $gatewayServiceId = 'gateway_service';
+        $this->setDefinition($gatewayServiceId, $gatewayDef);
+
+        $this->compile();
+
+        $this->assertContainerBuilderHasServiceDefinitionWithMethodCall(
+            StorageRegistry::class,
+            'register',
+            [$fieldTypeIdentifier, new Reference($storageHandlerServiceId)]
+        );
+    }
+
+    public static function externalStorageHandlerTagsProvider(): array
+    {
+        return [
+            [ExternalStorageRegistryPass::EXTERNAL_STORAGE_HANDLER_SERVICE_TAG],
+        ];
+    }
+
+    public static function externalStorageHandlerGatewayTagsProvider(): array
+    {
+        return [
+            [ExternalStorageRegistryPass::EXTERNAL_STORAGE_HANDLER_GATEWAY_SERVICE_TAG],
+        ];
+    }
+}

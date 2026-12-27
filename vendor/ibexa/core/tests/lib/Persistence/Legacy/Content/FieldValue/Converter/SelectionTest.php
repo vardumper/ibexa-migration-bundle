@@ -1,0 +1,351 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Persistence\Legacy\Content\FieldValue\Converter;
+
+use Ibexa\Contracts\Core\Persistence\Content\FieldTypeConstraints;
+use Ibexa\Contracts\Core\Persistence\Content\FieldValue;
+use Ibexa\Contracts\Core\Persistence\Content\Type\FieldDefinition as PersistenceFieldDefinition;
+use Ibexa\Core\FieldType\FieldSettings;
+use Ibexa\Core\Persistence\Legacy\Content\FieldValue\Converter\SelectionConverter;
+use Ibexa\Core\Persistence\Legacy\Content\MultilingualStorageFieldDefinition;
+use Ibexa\Core\Persistence\Legacy\Content\StorageFieldDefinition;
+use Ibexa\Core\Persistence\Legacy\Content\StorageFieldValue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(SelectionConverter::class)]
+class SelectionTest extends TestCase
+{
+    /** @var SelectionConverter */
+    protected $converter;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->converter = new SelectionConverter();
+    }
+
+    #[Group('fieldType')]
+    #[Group('selection')]
+    public function testToStorageValue(): void
+    {
+        $fieldValue = new FieldValue();
+        $fieldValue->data = [1, 3];
+        $fieldValue->sortKey = '1-3';
+
+        $expectedStorageFieldValue = new StorageFieldValue();
+        $expectedStorageFieldValue->dataText = '1-3';
+        $expectedStorageFieldValue->sortKeyString = '1-3';
+
+        $actualStorageFieldValue = new StorageFieldValue();
+
+        $this->converter->toStorageValue($fieldValue, $actualStorageFieldValue);
+
+        self::assertEquals(
+            $expectedStorageFieldValue,
+            $actualStorageFieldValue
+        );
+    }
+
+    #[Group('fieldType')]
+    #[Group('selection')]
+    public function testToStorageValueEmpty(): void
+    {
+        $fieldValue = new FieldValue();
+        $fieldValue->data = [];
+        $fieldValue->sortKey = '';
+
+        $expectedStorageFieldValue = new StorageFieldValue();
+        $expectedStorageFieldValue->dataText = '';
+        $expectedStorageFieldValue->sortKeyString = '';
+
+        $actualStorageFieldValue = new StorageFieldValue();
+
+        $this->converter->toStorageValue($fieldValue, $actualStorageFieldValue);
+
+        self::assertEquals(
+            $expectedStorageFieldValue,
+            $actualStorageFieldValue
+        );
+    }
+
+    #[Group('fieldType')]
+    #[Group('selection')]
+    public function testToFieldValue(): void
+    {
+        $storageFieldValue = new StorageFieldValue();
+        $storageFieldValue->dataText = '1-3';
+        $storageFieldValue->sortKeyString = '1-3';
+
+        $expectedFieldValue = new FieldValue();
+        $expectedFieldValue->data = [1, 3];
+        $expectedFieldValue->sortKey = '1-3';
+
+        $actualFieldValue = new FieldValue();
+
+        $this->converter->toFieldValue($storageFieldValue, $actualFieldValue);
+
+        self::assertEquals(
+            $expectedFieldValue,
+            $actualFieldValue
+        );
+    }
+
+    #[Group('fieldType')]
+    #[Group('selection')]
+    public function testToFieldValueEmpty(): void
+    {
+        $storageFieldValue = new StorageFieldValue();
+        $storageFieldValue->dataText = '';
+        $storageFieldValue->sortKeyString = '';
+
+        $expectedFieldValue = new FieldValue();
+        $expectedFieldValue->data = [];
+        $expectedFieldValue->sortKey = '';
+
+        $actualFieldValue = new FieldValue();
+
+        $this->converter->toFieldValue($storageFieldValue, $actualFieldValue);
+
+        self::assertEquals(
+            $expectedFieldValue,
+            $actualFieldValue
+        );
+    }
+
+    #[Group('fieldType')]
+    #[Group('selection')]
+    public function testToStorageFieldDefinitionMultiple(): void
+    {
+        $fieldDefinition = new PersistenceFieldDefinition(
+            [
+                'fieldTypeConstraints' => new FieldTypeConstraints(
+                    [
+                        'fieldSettings' => new FieldSettings(
+                            [
+                                'isMultiple' => true,
+                                'options' => [
+                                    0 => 'First',
+                                    1 => 'Second',
+                                    2 => 'Third',
+                                ],
+                            ]
+                        ),
+                    ]
+                ),
+            ]
+        );
+
+        $expectedStorageFieldDefinition = new StorageFieldDefinition();
+        $expectedStorageFieldDefinition->dataInt1 = 1;
+        $expectedStorageFieldDefinition->dataText5 = <<<EOT
+<?xml version="1.0" encoding="utf-8"?>
+<ezselection><options><option id="0" name="First"/><option id="1" name="Second"/><option id="2" name="Third"/></options></ezselection>
+
+EOT;
+
+        $actualStorageFieldDefinition = new StorageFieldDefinition();
+
+        $this->converter->toStorageFieldDefinition($fieldDefinition, $actualStorageFieldDefinition);
+
+        self::assertEquals($expectedStorageFieldDefinition, $actualStorageFieldDefinition);
+    }
+
+    #[Group('fieldType')]
+    #[Group('selection')]
+    public function testToStorageFieldDefinitionSingle(): void
+    {
+        $fieldDefinition = new PersistenceFieldDefinition(
+            [
+                'fieldTypeConstraints' => new FieldTypeConstraints(
+                    [
+                        'fieldSettings' => new FieldSettings(
+                            [
+                                'isMultiple' => false,
+                                'options' => [
+                                    0 => 'First',
+                                ],
+                            ]
+                        ),
+                    ]
+                ),
+            ]
+        );
+
+        $expectedStorageFieldDefinition = new StorageFieldDefinition();
+        $expectedStorageFieldDefinition->dataInt1 = 0;
+        $expectedStorageFieldDefinition->dataText5 = <<<EOT
+<?xml version="1.0" encoding="utf-8"?>
+<ezselection><options><option id="0" name="First"/></options></ezselection>
+
+EOT;
+
+        $actualStorageFieldDefinition = new StorageFieldDefinition();
+
+        $this->converter->toStorageFieldDefinition($fieldDefinition, $actualStorageFieldDefinition);
+
+        self::assertEquals($expectedStorageFieldDefinition, $actualStorageFieldDefinition);
+    }
+
+    #[Group('fieldType')]
+    #[Group('selection')]
+    public function testToFieldDefinitionMultiple(): void
+    {
+        $storageFieldDefinition = new StorageFieldDefinition();
+        $storageFieldDefinition->dataInt1 = 1;
+        $storageFieldDefinition->dataText5 = <<<EOT
+<?xml version="1.0" encoding="utf-8"?>
+<ezselection>
+  <options>
+    <option id="0" name="First"/>
+    <option id="1" name="Second"/>
+    <option id="2" name="Third"/>
+  </options>
+</ezselection>
+EOT;
+
+        $expectedFieldDefinition = new PersistenceFieldDefinition(
+            [
+                'name' => [
+                    'eng-GB' => 'test name',
+                ],
+                'mainLanguageCode' => 'eng-GB',
+                'fieldTypeConstraints' => new FieldTypeConstraints(
+                    [
+                        'fieldSettings' => new FieldSettings(
+                            [
+                                'isMultiple' => true,
+                                'options' => [
+                                    0 => 'First',
+                                    1 => 'Second',
+                                    2 => 'Third',
+                                ],
+                                'multilingualOptions' => [
+                                    'eng-GB' => [
+                                        0 => 'First',
+                                        1 => 'Second',
+                                        2 => 'Third',
+                                    ],
+                                ],
+                            ]
+                        ),
+                    ]
+                ),
+                'defaultValue' => new FieldValue(
+                    [
+                        'data' => [],
+                        'sortKey' => '',
+                    ]
+                ),
+            ]
+        );
+
+        $actualFieldDefinition = new PersistenceFieldDefinition(
+            [
+                'name' => [
+                    'eng-GB' => 'test name',
+                ],
+                'mainLanguageCode' => 'eng-GB',
+            ]
+        );
+
+        $this->converter->toFieldDefinition($storageFieldDefinition, $actualFieldDefinition);
+
+        self::assertEquals($expectedFieldDefinition, $actualFieldDefinition);
+    }
+
+    #[Group('fieldType')]
+    #[Group('selection')]
+    public function testToFieldDefinitionSingleEmpty(): void
+    {
+        $storageFieldDefinition = new StorageFieldDefinition();
+        $storageFieldDefinition->dataInt1 = 0;
+        $storageFieldDefinition->dataText5 = <<<EOT
+<?xml version="1.0" encoding="utf-8"?>
+<ezselection>
+  <options>
+  </options>
+</ezselection>
+EOT;
+
+        $expectedFieldDefinition = new PersistenceFieldDefinition(
+            [
+                'name' => [
+                    'eng-GB' => 'test name',
+                ],
+                'mainLanguageCode' => 'eng-GB',
+                'fieldTypeConstraints' => new FieldTypeConstraints(
+                    [
+                        'fieldSettings' => new FieldSettings(
+                            [
+                                'isMultiple' => false,
+                                'options' => [],
+                                'multilingualOptions' => [
+                                    'eng-GB' => [],
+                                ],
+                            ]
+                        ),
+                    ]
+                ),
+                'defaultValue' => new FieldValue(['data' => []]),
+            ]
+        );
+
+        $actualFieldDefinition = new PersistenceFieldDefinition(
+            [
+                'name' => [
+                    'eng-GB' => 'test name',
+                ],
+                'mainLanguageCode' => 'eng-GB',
+            ]
+        );
+
+        $this->converter->toFieldDefinition($storageFieldDefinition, $actualFieldDefinition);
+
+        self::assertEquals($expectedFieldDefinition, $actualFieldDefinition);
+    }
+
+    public function testToFieldDefinitionWithMultilingualDataSkipsEmptyDataText(): void
+    {
+        $storageFieldDefinition = new StorageFieldDefinition();
+        $storageFieldDefinition->dataInt1 = 1;
+        $storageFieldDefinition->dataText5 = <<<EOT
+<?xml version="1.0" encoding="utf-8"?>
+<ezselection><options><option id="0" name="First"/></options></ezselection>
+EOT;
+
+        $mlDataEmpty = new MultilingualStorageFieldDefinition();
+        $mlDataEmpty->dataText = '';
+
+        $mlDataValid = new MultilingualStorageFieldDefinition();
+        $mlDataValid->dataText = <<<EOT
+<?xml version="1.0" encoding="utf-8"?>
+<ezselection><options><option id="0" name="Premier"/></options></ezselection>
+EOT;
+
+        $storageFieldDefinition->multilingualData = [
+            'eng-GB' => $mlDataEmpty,
+            'fre-FR' => $mlDataValid,
+        ];
+
+        $actualFieldDefinition = new PersistenceFieldDefinition(
+            [
+                'mainLanguageCode' => 'eng-GB',
+            ]
+        );
+
+        $this->converter->toFieldDefinition($storageFieldDefinition, $actualFieldDefinition);
+
+        $fieldSettings = $actualFieldDefinition->fieldTypeConstraints->fieldSettings;
+
+        self::assertSame([0 => 'First'], $fieldSettings['multilingualOptions']['eng-GB']);
+        self::assertSame([0 => 'Premier'], $fieldSettings['multilingualOptions']['fre-FR']);
+    }
+}

@@ -1,0 +1,53 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Core\Search\Legacy\Content\Common\Gateway\CriterionHandler;
+
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Query\QueryBuilder;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\CriterionInterface;
+use Ibexa\Core\Persistence\Doctrine\JoinedTablesTracker;
+use Ibexa\Core\Search\Legacy\Content\Common\Gateway\CriteriaConverter;
+use Ibexa\Core\Search\Legacy\Content\Common\Gateway\CriterionHandler;
+use Ibexa\Core\Search\Legacy\Content\Common\Gateway\LanguagePriorityConditionBuilder;
+
+/**
+ * LanguageCode criterion handler.
+ */
+class LanguageCode extends CriterionHandler
+{
+    public function __construct(
+        Connection $connection,
+        JoinedTablesTracker $joinedTablesTracker,
+        private readonly LanguagePriorityConditionBuilder $languagePriorityConditionBuilder
+    ) {
+        parent::__construct($connection, $joinedTablesTracker);
+    }
+
+    public function accept(CriterionInterface $criterion): bool
+    {
+        return $criterion instanceof Criterion\LanguageCode;
+    }
+
+    /**
+     * @param Criterion\LanguageCode $criterion
+     */
+    public function handle(
+        CriteriaConverter $converter,
+        QueryBuilder $queryBuilder,
+        CriterionInterface $criterion,
+        array $languageSettings
+    ) {
+        /* @var $criterion \Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\LanguageCode */
+        return $this->languagePriorityConditionBuilder->buildTranslationCondition(
+            $queryBuilder,
+            $this->languagePriorityConditionBuilder->loadLanguageIds(array_map('strval', (array)$criterion->value)),
+            $criterion->matchAlwaysAvailable
+        );
+    }
+}

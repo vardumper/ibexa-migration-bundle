@@ -1,0 +1,61 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\Core\Persistence\Legacy\UserPreference;
+
+use Ibexa\Contracts\Core\Persistence\UserPreference\UserPreference;
+use Ibexa\Core\Persistence\Legacy\UserPreference\Mapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(Mapper::class)]
+class MapperTest extends TestCase
+{
+    /** @var Mapper */
+    private $mapper;
+
+    protected function setUp(): void
+    {
+        $this->mapper = new Mapper();
+    }
+
+    public function testExtractUserPreferencesFromRows(): void
+    {
+        $rows = [
+            [
+                'id' => 1,
+                'user_id' => 5,
+                'name' => 'setting_1',
+                'value' => 'value_1',
+            ],
+            [
+                'id' => 1,
+                'user_id' => 5,
+                'name' => 'setting_2',
+                'value' => 'value_2',
+            ],
+        ];
+
+        $objects = [
+            new UserPreference([
+                'id' => 1,
+                'userId' => 5,
+                'name' => 'setting_1',
+                'value' => 'value_1',
+            ]),
+            new UserPreference([
+                'id' => 1,
+                'userId' => 5,
+                'name' => 'setting_2',
+                'value' => 'value_2',
+            ]),
+        ];
+
+        self::assertEquals($objects, $this->mapper->extractUserPreferencesFromRows($rows));
+    }
+}

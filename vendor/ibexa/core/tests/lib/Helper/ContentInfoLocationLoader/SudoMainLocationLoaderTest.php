@@ -1,0 +1,175 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Helper\ContentInfoLocationLoader;
+
+use Ibexa\Contracts\Core\Persistence\User\Handler as SPIUserHandler;
+use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
+use Ibexa\Core\Helper\ContentInfoLocationLoader\SudoMainLocationLoader;
+use Ibexa\Core\Repository\Mapper\RoleDomainMapper;
+use Ibexa\Core\Repository\Permission\LimitationService;
+use Ibexa\Core\Repository\Permission\PermissionResolver;
+use Ibexa\Core\Repository\Repository;
+use Ibexa\Core\Repository\Values\Content\Location;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+class SudoMainLocationLoaderTest extends TestCase
+{
+    /** @var SudoMainLocationLoader */
+    private $loader;
+
+    protected function setUp(): void
+    {
+        $this->loader = new SudoMainLocationLoader($this->getRepositoryMock());
+    }
+
+    public function testLoadLocationNoMainLocation(): void
+    {
+        $this->expectException(NotFoundException::class);
+
+        $contentInfo = new ContentInfo(['id' => 123]);
+
+        $this->getLocationServiceMock()
+            ->expects($this->never())
+            ->method('loadLocation');
+
+        $this->loader->loadLocation($contentInfo);
+    }
+
+    public function testLoadLocation(): void
+    {
+        $contentInfo = new ContentInfo([
+            'id' => 123,
+            'mainLocationId' => 42,
+        ]);
+        $location = new Location(['id' => 42]);
+
+        $this->getRepositoryMock()
+            ->expects($this->any())
+            ->method('getPermissionResolver')
+            ->will($this->returnValue($this->getPermissionResolverMock()));
+
+        $this->getRepositoryMock()
+            ->expects($this->any())
+            ->method('getLocationService')
+            ->will($this->returnValue($this->getLocationServiceMock()));
+
+        $this->getLocationServiceMock()
+            ->expects($this->once())
+            ->method('loadLocation')
+            ->with(42)
+            ->will($this->returnValue($location));
+
+        self::assertSame($location, $this->loader->loadLocation($contentInfo));
+    }
+
+    public function testLoadLocationError(): void
+    {
+        $this->expectException(NotFoundException::class);
+
+        $contentInfo = new ContentInfo(['id' => 123, 'mainLocationId' => 42]);
+        $location = new Location(['id' => 42]);
+
+        $this->getRepositoryMock()
+            ->expects($this->any())
+            ->method('getPermissionResolver')
+            ->will($this->returnValue($this->getPermissionResolverMock()));
+
+        $this->getRepositoryMock()
+            ->expects($this->any())
+            ->method('getLocationService')
+            ->will($this->returnValue($this->getLocationServiceMock()));
+
+        $this->getLocationServiceMock()
+            ->expects($this->once())
+            ->method('loadLocation')
+            ->with(42)
+            ->will(
+                $this->throwException(new NotFoundException('main location of content', 42))
+            );
+
+        self::assertSame($location, $this->loader->loadLocation($contentInfo));
+    }
+
+    /**
+     * @return Repository|MockObject
+     */
+    private function getRepositoryMock()
+    {
+        static $repositoryMock;
+
+        if ($repositoryMock === null) {
+            $repositoryClass = Repository::class;
+
+            $repositoryMock = $this
+                ->getMockBuilder($repositoryClass)
+                ->disableOriginalConstructor()
+                ->onlyMethods(
+                    array_values(array_diff(
+                        get_class_methods($repositoryClass),
+                        ['sudo']
+                    ))
+                )
+                ->getMock();
+        }
+
+        return $repositoryMock;
+    }
+
+    /**
+     * @return LocationService|MockObject
+     */
+    private function getLocationServiceMock()
+    {
+        static $mock;
+
+        if ($mock === null) {
+            $mock = $this
+                ->getMockBuilder(LocationService::class)
+                ->getMock();
+        }
+
+        return $mock;
+    }
+
+    /**
+     * @return PermissionResolver|MockObject
+     */
+    private function getPermissionResolverMock()
+    {
+        $configResolverMock = $this->createMock(ConfigResolverInterface::class);
+        $configResolverMock
+            ->method('getParameter')
+            ->with('anonymous_user_id')
+            ->willReturn(10);
+
+        return $this
+            ->getMockBuilder(PermissionResolver::class)
+            ->onlyMethods([])
+            ->setConstructorArgs(
+                [
+                    $this
+                        ->getMockBuilder(RoleDomainMapper::class)
+                        ->disableOriginalConstructor()
+                        ->getMock(),
+                    $this
+                        ->getMockBuilder(LimitationService::class)
+                        ->getMock(),
+                    $this
+                        ->getMockBuilder(SPIUserHandler::class)
+                        ->getMock(),
+                    $configResolverMock,
+                    [],
+                ]
+            )
+            ->getMock();
+    }
+}

@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Core\FieldType;
+
+use Ibexa\Contracts\Core\FieldType\FieldStorage;
+use Ibexa\Contracts\Core\Persistence\Content\Field;
+use Ibexa\Contracts\Core\Persistence\Content\VersionInfo;
+
+/**
+ * Description of NullStorage.
+ */
+class NullStorage implements FieldStorage
+{
+    /**
+     * @see FieldStorage::storeFieldData()
+     */
+    public function storeFieldData(
+        VersionInfo $versionInfo,
+        Field $field
+    ): bool {
+        return false;
+    }
+
+    /**
+     * @see FieldStorage::getFieldData()
+     */
+    public function getFieldData(
+        VersionInfo $versionInfo,
+        Field $field
+    ) {
+        return;
+    }
+
+    /**
+     * @see FieldStorage::deleteFieldData()
+     */
+    public function deleteFieldData(
+        VersionInfo $versionInfo,
+        array $fieldIds
+    ): bool {
+        return true;
+    }
+
+    /**
+     * @see FieldStorage::hasFieldData()
+     *
+     * @return bool
+     */
+    public function hasFieldData(): bool
+    {
+        return false;
+    }
+
+    /**
+     * This method is used exclusively by Legacy Storage to copy external data of existing field in main language to
+     * the untranslatable field not passed in create or update struct, but created implicitly in storage layer.
+     *
+     * By default, the method falls back to the {@link \Ibexa\Contracts\Core\FieldType\FieldStorage::storeFieldData()}.
+     * External storages implement this method as needed.
+     *
+     * @param VersionInfo $versionInfo
+     * @param Field $field
+     * @param Field $originalField
+     *
+     * @return bool|null Same as {@link \Ibexa\Contracts\Core\FieldType\FieldStorage::storeFieldData()}.
+     */
+    public function copyLegacyField(
+        VersionInfo $versionInfo,
+        Field $field,
+        Field $originalField
+    ) {
+        return;
+    }
+}

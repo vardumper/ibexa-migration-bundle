@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Persistence\Legacy\Content\FieldValue\Converter;
+
+use Ibexa\Contracts\Core\Persistence\Content\FieldValue;
+use Ibexa\Contracts\Core\Persistence\Content\Type\FieldDefinition as PersistenceFieldDefinition;
+use Ibexa\Core\Persistence\Legacy\Content\FieldValue\Converter\UrlConverter;
+use Ibexa\Core\Persistence\Legacy\Content\StorageFieldDefinition;
+use Ibexa\Core\Persistence\Legacy\Content\StorageFieldValue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(UrlConverter::class)]
+class UrlTest extends TestCase
+{
+    /** @var UrlConverter */
+    protected $converter;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->converter = new UrlConverter();
+    }
+
+    #[Group('fieldType')]
+    #[Group('url')]
+    public function testToStorageValue(): void
+    {
+        $value = new FieldValue();
+        $text = 'Ibexa';
+        $value->data = ['text' => $text];
+        $value->externalData = 'http://ibexa.co/';
+        $value->sortKey = false;
+        $storageFieldValue = new StorageFieldValue();
+
+        $this->converter->toStorageValue($value, $storageFieldValue);
+        self::assertSame($text, $storageFieldValue->dataText);
+    }
+
+    #[Group('fieldType')]
+    #[Group('url')]
+    public function testToFieldValue(): void
+    {
+        $text = "A link's text";
+        $urlId = 842;
+        $storageFieldValue = new StorageFieldValue();
+        $storageFieldValue->dataText = $text;
+        $storageFieldValue->dataInt = $urlId;
+        $storageFieldValue->sortKeyString = false;
+        $storageFieldValue->sortKeyInt = false;
+        $fieldValue = new FieldValue();
+
+        $this->converter->toFieldValue($storageFieldValue, $fieldValue);
+        self::assertIsArray($fieldValue->data);
+        self::assertFalse($fieldValue->sortKey);
+        self::assertSame($text, $fieldValue->data['text']);
+        self::assertEquals($urlId, $fieldValue->data['urlId']);
+    }
+
+    #[Group('fieldType')]
+    #[Group('url')]
+    public function testToStorageFieldDefinition(): void
+    {
+        $this->converter->toStorageFieldDefinition(new PersistenceFieldDefinition(), new StorageFieldDefinition());
+    }
+
+    #[Group('fieldType')]
+    #[Group('url')]
+    public function testToFieldDefinition(): void
+    {
+        $this->converter->toFieldDefinition(new StorageFieldDefinition(), new PersistenceFieldDefinition());
+    }
+}

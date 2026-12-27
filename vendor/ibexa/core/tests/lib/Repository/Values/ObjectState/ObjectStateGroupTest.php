@@ -1,0 +1,120 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Repository\Values\ObjectState;
+
+use Ibexa\Contracts\Core\Repository\Exceptions\PropertyNotFoundException;
+use Ibexa\Contracts\Core\Repository\Exceptions\PropertyReadOnlyException;
+use Ibexa\Core\Repository\Values\ObjectState\ObjectStateGroup;
+use Ibexa\Tests\Core\Repository\Values\MultiLanguageTestTrait;
+use Ibexa\Tests\Core\Repository\Values\ValueObjectTestTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(ObjectStateGroup::class)]
+class ObjectStateGroupTest extends TestCase
+{
+    use ValueObjectTestTrait;
+    use MultiLanguageTestTrait;
+
+    /**
+     * Test a new class and default values on properties.
+     */
+    public function testNewClass(): void
+    {
+        $objectStateGroup = new ObjectStateGroup();
+
+        $this->assertPropertiesCorrect(
+            [
+                'id' => null,
+                'identifier' => null,
+                'mainLanguageCode' => null,
+                'languageCodes' => null,
+                'names' => [],
+                'descriptions' => [],
+            ],
+            $objectStateGroup
+        );
+    }
+
+    /**
+     * Test a new class with unified multi language logic properties.
+     *
+     * @return ObjectStateGroup
+     */
+    public function testNewClassWithMultiLanguageProperties()
+    {
+        $properties = [
+            'names' => [
+                'eng-US' => 'Name',
+                'pol-PL' => 'Nazwa',
+            ],
+            'descriptions' => [
+                'eng-US' => 'Description',
+                'pol-PL' => 'Opis',
+            ],
+            'mainLanguageCode' => 'eng-US',
+            'prioritizedLanguages' => ['pol-PL', 'eng-US'],
+        ];
+
+        $objectStateGroup = new ObjectStateGroup($properties);
+        $this->assertPropertiesCorrect($properties, $objectStateGroup);
+
+        return $objectStateGroup;
+    }
+
+    /**
+     * Test retrieving missing property.
+     */
+    public function testMissingProperty(): void
+    {
+        $this->expectException(PropertyNotFoundException::class);
+
+        $objectStateGroup = new ObjectStateGroup();
+        /** @phpstan-ignore-next-line property.notFound */
+        $value = $objectStateGroup->notDefined;
+        self::fail('Succeeded getting non existing property');
+    }
+
+    /**
+     * Test setting read only property.
+     */
+    public function testReadOnlyProperty(): void
+    {
+        $this->expectException(PropertyReadOnlyException::class);
+
+        $objectStateGroup = new ObjectStateGroup();
+        $objectStateGroup->id = 42;
+        self::fail('Succeeded setting read only property');
+    }
+
+    /**
+     * Test if property exists.
+     */
+    public function testIsPropertySet(): void
+    {
+        $objectStateGroup = new ObjectStateGroup();
+        /** @phpstan-ignore property.notFound */
+        $value = isset($objectStateGroup->notDefined);
+        self::assertFalse($value);
+
+        $value = isset($objectStateGroup->id);
+        self::assertTrue($value);
+    }
+
+    /**
+     * Test unsetting a property.
+     */
+    public function testUnsetProperty(): void
+    {
+        $this->expectException(PropertyReadOnlyException::class);
+
+        $objectStateGroup = new ObjectStateGroup(['id' => 2]);
+        unset($objectStateGroup->id);
+        self::fail('Unsetting read-only property succeeded');
+    }
+}

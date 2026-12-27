@@ -1,0 +1,49 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Core\MVC\Symfony\View\Provider;
+
+use Ibexa\Core\Base\Exceptions\InvalidArgumentException;
+use Ibexa\Core\MVC\Symfony\View\View;
+use Ibexa\Core\MVC\Symfony\View\ViewProvider;
+
+class Registry
+{
+    /**
+     * Array of ViewProvider, indexed by handled type.
+     *
+     * @phpstan-var array<string, list<ViewProvider>>
+     */
+    private $viewProviders;
+
+    /**
+     * @param View $view
+     *
+     * @return ViewProvider[]
+     *
+     * @throws InvalidArgumentException
+     */
+    public function getViewProviders(View $view)
+    {
+        foreach (array_keys($this->viewProviders) as $type) {
+            if ($view instanceof $type) {
+                return $this->viewProviders[$type];
+            }
+        }
+        throw new InvalidArgumentException('view', 'No compatible ViewProvider found for ' . gettype($view));
+    }
+
+    /**
+     * Sets the complete list of view providers.
+     *
+     * @param array $viewProviders ['type' => [ViewProvider1, ViewProvider2]]
+     */
+    public function setViewProviders(array $viewProviders)
+    {
+        $this->viewProviders = $viewProviders;
+    }
+}

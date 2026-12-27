@@ -1,0 +1,20 @@
+{
+    "aliases": [],
+    "recipes": {
+        "vardumper/ibexa-migration-bundle": [
+            "4.0"
+        ]
+    },
+    "recipe-conflicts": [],
+    "versions": [],
+    "branch": "main",
+    "is_contrib": false,
+    "_links": {
+        "repository": "github.com/vardumper/ibexa-migration-bundle",
+        "origin_template": "{package}:{version}@github.com/vardumper/ibexa-migration-bundle:main",
+        "recipe_template": "https://raw.githubusercontent.com/vardumper/ibexa-migration-bundle/flex/main/{package_dotted}.{version}.json",
+        "recipe_template_relative": "{package_dotted}.{version}.json",
+        "archived_recipes_template": "https://raw.githubusercontent.com/vardumper/ibexa-migration-bundle/flex/main/archived/{package_dotted}/{ref}.json",
+        "archived_recipes_template_relative": "archived/{package_dotted}/{ref}.json"
+    }
+}

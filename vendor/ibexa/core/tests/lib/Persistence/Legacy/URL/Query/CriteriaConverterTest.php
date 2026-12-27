@@ -1,0 +1,84 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Persistence\Legacy\URL\Query;
+
+use Doctrine\DBAL\Query\QueryBuilder;
+use Ibexa\Contracts\Core\Repository\Exceptions\NotImplementedException;
+use Ibexa\Contracts\Core\Repository\Values\URL\Query\Criterion;
+use Ibexa\Core\Persistence\Legacy\URL\Query\CriteriaConverter;
+use Ibexa\Core\Persistence\Legacy\URL\Query\CriterionHandler;
+use Ibexa\Core\Persistence\Legacy\User\Gateway\DoctrineDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(DoctrineDatabase::class)]
+class CriteriaConverterTest extends TestCase
+{
+    /**
+     * @throws NotImplementedException
+     */
+    public function testConvertCriteriaSuccess(): void
+    {
+        $fooCriterionHandler = $this->createMock(CriterionHandler::class);
+        $barCriterionHandler = $this->createMock(CriterionHandler::class);
+
+        $criteriaConverter = new CriteriaConverter([
+            $fooCriterionHandler,
+            $barCriterionHandler,
+        ]);
+
+        $barCriterion = self::createStub(Criterion::class);
+
+        $selectQuery = self::createStub(QueryBuilder::class);
+
+        $fooCriterionHandler
+            ->expects($this->once())
+            ->method('accept')
+            ->with($barCriterion)
+            ->willReturn(false);
+
+        $fooCriterionHandler
+            ->expects($this->never())
+            ->method('handle');
+
+        $barCriterionHandler
+            ->expects($this->once())
+            ->method('accept')
+            ->with($barCriterion)
+            ->willReturn(true);
+
+        $sqlExpression = 'SQL EXPRESSION';
+        $barCriterionHandler
+            ->expects($this->once())
+            ->method('handle')
+            ->with($criteriaConverter, $selectQuery, $barCriterion)
+            ->willReturn($sqlExpression);
+
+        self::assertEquals(
+            $sqlExpression,
+            $criteriaConverter->convertCriteria(
+                $selectQuery,
+                $barCriterion
+            )
+        );
+    }
+
+    /**
+     * @throws NotImplementedException
+     */
+    public function testConvertCriteriaFailure(): void
+    {
+        $this->expectException(NotImplementedException::class);
+
+        $criteriaConverter = new CriteriaConverter();
+        $criteriaConverter->convertCriteria(
+            self::createStub(QueryBuilder::class),
+            self::createStub(Criterion::class)
+        );
+    }
+}

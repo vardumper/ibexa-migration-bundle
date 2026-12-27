@@ -1,0 +1,147 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Persistence\Legacy\Content;
+
+use Ibexa\Contracts\Core\Persistence\Content\Language\Handler;
+use Ibexa\Core\Persistence;
+use Ibexa\Core\Persistence\Legacy\Content\Type\Gateway\CriterionVisitor\CriterionVisitor;
+use Ibexa\Core\Search\Common\FieldNameGenerator;
+use Ibexa\Core\Search\Common\FieldRegistry;
+use Ibexa\Core\Search\Legacy\Content\Mapper\FullTextMapper;
+use Ibexa\Tests\Core\Persistence\Legacy\TestCase;
+use PHPUnit\Framework\MockObject\MockObject;
+
+/**
+ * Test case for Language aware classes.
+ */
+abstract class LanguageAwareTestCase extends TestCase
+{
+    protected const ENG_GB = 'eng-GB';
+
+    /**
+     * Language handler.
+     *
+     * @var Handler
+     */
+    protected $languageHandler;
+
+    protected CriterionVisitor $criterionVisitor;
+
+    /**
+     * Returns a language handler mock.
+     *
+     * @return Handler
+     */
+    protected function getLanguageHandler()
+    {
+        if (!isset($this->languageHandler)) {
+            $this->languageHandler = new LanguageHandlerMock();
+        }
+
+        return $this->languageHandler;
+    }
+
+    protected function getCriterionVisitor(): CriterionVisitor
+    {
+        if (!isset($this->criterionVisitor)) {
+            $this->criterionVisitor = new CriterionVisitor([]);
+        }
+
+        return $this->criterionVisitor;
+    }
+
+    /**
+     * Return definition-based transformation processor instance.
+     */
+    protected function getDefinitionBasedTransformationProcessor(): Persistence\TransformationProcessor\DefinitionBased
+    {
+        $ruleFiles = glob(dirname(__DIR__, 5) . '/src/lib/Resources/slug_converter/transformations/*.tr');
+        self::assertNotFalse($ruleFiles, 'Failed to find transformation rules files.');
+
+        return new Persistence\TransformationProcessor\DefinitionBased(
+            new Persistence\TransformationProcessor\DefinitionBased\Parser(),
+            new Persistence\TransformationProcessor\PcreCompiler(
+                new Persistence\Utf8Converter()
+            ),
+            $ruleFiles
+        );
+    }
+
+    /** @var FieldNameGenerator|MockObject */
+    protected $fieldNameGeneratorMock;
+
+    /**
+     * @return FieldNameGenerator|MockObject
+     */
+    protected function getFieldNameGeneratorMock()
+    {
+        if (!isset($this->fieldNameGeneratorMock)) {
+            $this->fieldNameGeneratorMock = $this->createMock(FieldNameGenerator::class);
+        }
+
+        return $this->fieldNameGeneratorMock;
+    }
+
+    /**
+     * @param Persistence\Legacy\Content\Type\Handler $contentTypeHandler
+     *
+     * @return FullTextMapper
+     */
+    protected function getFullTextMapper(Persistence\Legacy\Content\Type\Handler $contentTypeHandler)
+    {
+        return new FullTextMapper(
+            self::createStub(FieldRegistry::class),
+            $contentTypeHandler
+        );
+    }
+
+    /**
+     * Get FullText search configuration.
+     */
+    protected function getFullTextSearchConfiguration()
+    {
+        return [
+            'stopWordThresholdFactor' => 0.66,
+            'enableWildcards' => true,
+            'commands' => [
+                'apostrophe_normalize',
+                'apostrophe_to_doublequote',
+                'ascii_lowercase',
+                'ascii_search_cleanup',
+                'cyrillic_diacritical',
+                'cyrillic_lowercase',
+                'cyrillic_search_cleanup',
+                'cyrillic_transliterate_ascii',
+                'doublequote_normalize',
+                'endline_search_normalize',
+                'greek_diacritical',
+                'greek_lowercase',
+                'greek_normalize',
+                'greek_transliterate_ascii',
+                'hebrew_transliterate_ascii',
+                'hyphen_normalize',
+                'inverted_to_normal',
+                'latin1_diacritical',
+                'latin1_lowercase',
+                'latin1_transliterate_ascii',
+                'latin-exta_diacritical',
+                'latin-exta_lowercase',
+                'latin-exta_transliterate_ascii',
+                'latin_lowercase',
+                'latin_search_cleanup',
+                'latin_search_decompose',
+                'math_to_ascii',
+                'punctuation_normalize',
+                'space_normalize',
+                'special_decompose',
+                'specialwords_search_normalize',
+                'tab_search_normalize',
+            ],
+        ];
+    }
+}

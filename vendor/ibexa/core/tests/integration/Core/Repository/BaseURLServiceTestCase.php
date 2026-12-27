@@ -1,0 +1,191 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Integration\Core\Repository;
+
+use Ibexa\Contracts\Core\Repository\ContentTypeService;
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
+use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
+use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinitionCreateStruct;
+use Ibexa\Contracts\Core\Repository\Values\URL\SearchResult;
+use Ibexa\Contracts\Core\Repository\Values\URL\URLQuery;
+use Ibexa\Contracts\Core\Repository\Values\URL\UsageSearchResult;
+
+/**
+ * Base class for URLService tests.
+ */
+abstract class BaseURLServiceTestCase extends BaseTestCase
+{
+    private const URL_CONTENT_TYPE_IDENTIFIER = 'link_ct';
+
+    protected function doTestFindUrls(
+        URLQuery $query,
+        array $expectedUrls,
+        ?int $expectedTotalCount,
+        bool $ignoreOrder = true
+    ) {
+        $repository = $this->getRepository();
+
+        /* BEGIN: Use Case */
+        $searchResult = $repository->getURLService()->findUrls($query);
+        /* END: Use Case */
+
+        self::assertInstanceOf(SearchResult::class, $searchResult);
+        self::assertSame($expectedTotalCount, $searchResult->totalCount);
+        $this->assertSearchResultItems($searchResult, $expectedUrls, $ignoreOrder);
+    }
+
+    protected function assertSearchResultItems(
+        SearchResult $searchResult,
+        array $expectedUrls,
+        $ignoreOrder
+    ) {
+        self::assertCount(count($expectedUrls), $searchResult->items);
+
+        foreach ($searchResult->items as $i => $item) {
+            if ($ignoreOrder) {
+                self::assertContains($item->url, $expectedUrls);
+            } else {
+                self::assertEquals($expectedUrls[$i], $item->url);
+            }
+        }
+    }
+
+    protected function assertSearchResultItemsAreUnique(SearchResult $results): void
+    {
+        $visitedUrls = [];
+
+        foreach ($results->items as $item) {
+            self::assertNotContains(
+                $item->url,
+                $visitedUrls,
+                'Search results contains duplicated url: ' . $item->url
+            );
+
+            $visitedUrls[] = $item->url;
+        }
+    }
+
+    protected function assertUsagesSearchResultItems(
+        UsageSearchResult $searchResult,
+        array $expectedContentInfoIds
+    ) {
+        self::assertCount(count($expectedContentInfoIds), $searchResult->items);
+        foreach ($searchResult->items as $contentInfo) {
+            self::assertContains($contentInfo->id, $expectedContentInfoIds);
+        }
+    }
+
+    protected function createContentWithLink(
+        string $name,
+        string $url,
+        string $languageCode = 'eng-US',
+        int $parentLocationId = 2
+    ): Content {
+        $repository = $this->getRepository(false);
+        $contentService = $repository->getContentService();
+        $contentTypeService = $repository->getContentTypeService();
+        $locationService = $repository->getLocationService();
+
+        try {
+            $contentType = $contentTypeService->loadContentTypeByIdentifier(self::URL_CONTENT_TYPE_IDENTIFIER);
+        } catch (NotFoundException $e) {
+            $contentType = $this->createContentTypeWithUrl();
+        }
+
+        $struct = $contentService->newContentCreateStruct($contentType, $languageCode);
+        $struct->setField('name', $name, $languageCode);
+        $struct->setField('url', $url, $languageCode);
+
+        $contentDraft = $contentService->createContent(
+            $struct,
+            [$locationService->newLocationCreateStruct($parentLocationId)]
+        );
+
+        return $contentService->publishVersion($contentDraft->versionInfo);
+    }
+
+    private function createContentTypeWithUrl(): ContentType
+    {
+        $repository = $this->getRepository();
+
+        $contentTypeService = $repository->getContentTypeService();
+
+        $typeCreate = $contentTypeService->newContentTypeCreateStruct(self::URL_CONTENT_TYPE_IDENTIFIER);
+        $typeCreate->mainLanguageCode = 'eng-US';
+        $typeCreate->urlAliasSchema = 'url|scheme';
+        $typeCreate->nameSchema = 'name|scheme';
+        $typeCreate->names = [
+            'eng-US' => 'URL: ' . self::URL_CONTENT_TYPE_IDENTIFIER,
+        ];
+        $typeCreate->descriptions = [
+            'eng-US' => '',
+        ];
+        $typeCreate->creatorId = $this->generateId('user', $repository->getPermissionResolver()->getCurrentUserReference()->getUserId());
+        $typeCreate->creationDate = $this->createDateTime();
+
+        $typeCreate->addFieldDefinition($this->createNameFieldDefinitionCreateStruct($contentTypeService));
+        $typeCreate->addFieldDefinition($this->createUrlFieldDefinitionCreateStruct($contentTypeService));
+
+        $contentTypeDraft = $contentTypeService->createContentType($typeCreate, [
+            $contentTypeService->loadContentTypeGroupByIdentifier('Content'),
+        ]);
+        $contentTypeService->publishContentTypeDraft($contentTypeDraft);
+
+        return $contentTypeService->loadContentTypeByIdentifier(self::URL_CONTENT_TYPE_IDENTIFIER);
+    }
+
+    private function createNameFieldDefinitionCreateStruct(ContentTypeService $contentTypeService): FieldDefinitionCreateStruct
+    {
+        $nameFieldCreate = $contentTypeService->newFieldDefinitionCreateStruct('name', 'ibexa_string');
+        $nameFieldCreate->names = [
+            'eng-US' => 'Name',
+        ];
+        $nameFieldCreate->descriptions = [
+            'eng-US' => '',
+        ];
+        $nameFieldCreate->fieldGroup = 'default';
+        $nameFieldCreate->position = 1;
+        $nameFieldCreate->isTranslatable = false;
+        $nameFieldCreate->isRequired = true;
+        $nameFieldCreate->isInfoCollector = false;
+        $nameFieldCreate->validatorConfiguration = [
+            'StringLengthValidator' => [
+                'minStringLength' => 0,
+                'maxStringLength' => 0,
+            ],
+        ];
+        $nameFieldCreate->fieldSettings = [];
+        $nameFieldCreate->isSearchable = true;
+        $nameFieldCreate->defaultValue = '';
+
+        return $nameFieldCreate;
+    }
+
+    private function createUrlFieldDefinitionCreateStruct(ContentTypeService $contentTypeService): FieldDefinitionCreateStruct
+    {
+        $urlFieldCreate = $contentTypeService->newFieldDefinitionCreateStruct('url', 'ibexa_url');
+        $urlFieldCreate->names = [
+            'eng-US' => 'URL',
+        ];
+        $urlFieldCreate->descriptions = [
+            'eng-US' => '',
+        ];
+        $urlFieldCreate->fieldGroup = 'default';
+        $urlFieldCreate->position = 2;
+        $urlFieldCreate->isTranslatable = false;
+        $urlFieldCreate->isRequired = true;
+        $urlFieldCreate->isInfoCollector = false;
+        $urlFieldCreate->validatorConfiguration = [];
+        $urlFieldCreate->fieldSettings = [];
+        $urlFieldCreate->isSearchable = false;
+        $urlFieldCreate->defaultValue = '';
+
+        return $urlFieldCreate;
+    }
+}

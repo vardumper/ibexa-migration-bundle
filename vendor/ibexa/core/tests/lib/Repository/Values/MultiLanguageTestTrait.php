@@ -1,0 +1,112 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+
+namespace Ibexa\Tests\Core\Repository\Values;
+
+use Ibexa\Contracts\Core\Repository\Values\MultiLanguageDescription;
+use Ibexa\Contracts\Core\Repository\Values\MultiLanguageName;
+use PHPUnit\Framework\Attributes\Depends;
+use ReflectionClass;
+
+/**
+ * Test internal functionality defined by MultiLanguage* Traits.
+ *
+ * Note: this test trait assumes object defines names and descriptions in eng-US and pol-PL.
+ */
+trait MultiLanguageTestTrait
+{
+    /**
+     * @param MultiLanguageName $object tested ValueObject
+     */
+    #[Depends('testNewClassWithMultiLanguageProperties')]
+    public function testGetMultiLanguagePrioritizedName($object): void
+    {
+        if (!$object instanceof MultiLanguageName) {
+            self::markTestSkipped(
+                get_class($object) . ' does not implement ' . MultiLanguageName::class
+            );
+        }
+
+        $names = $object->getNames();
+        self::assertSame($names['pol-PL'], $object->getName());
+        self::assertSame($names['eng-US'], $object->getName('eng-US'));
+        self::assertSame($names['pol-PL'], $object->getName('pol-PL'));
+    }
+
+    /**
+     * @param MultiLanguageName $object tested ValueObject
+     */
+    #[Depends('testNewClassWithMultiLanguageProperties')]
+    public function testGetMultiLanguageDefaultName($object): void
+    {
+        if (!$object instanceof MultiLanguageName) {
+            self::markTestSkipped(
+                get_class($object) . ' does not implement ' . MultiLanguageName::class
+            );
+        }
+
+        $reflection = new ReflectionClass($object);
+        $prioritizedLanguagesProperty = $reflection->getProperty('prioritizedLanguages');
+        $defaultLanguageProperty = $reflection->getProperty('mainLanguageCode');
+
+        // set not defined language to force default one
+        $prioritizedLanguagesProperty->setValue($object, ['ger-DE']);
+
+        $names = $object->getNames();
+        self::assertSame($names['eng-US'], $object->getName());
+
+        // set other defined language as default
+        $defaultLanguageProperty->setValue($object, 'pol-PL');
+        self::assertSame($names['pol-PL'], $object->getName());
+    }
+
+    /**
+     * @param MultiLanguageDescription $object tested ValueObject
+     */
+    #[Depends('testNewClassWithMultiLanguageProperties')]
+    public function testGetMultiLanguagePrioritizedDescription($object): void
+    {
+        if (!$object instanceof MultiLanguageDescription) {
+            self::markTestSkipped(
+                get_class($object) . ' does not implement ' . MultiLanguageDescription::class
+            );
+        }
+
+        $names = $object->getDescriptions();
+        self::assertSame($names['pol-PL'], $object->getDescription());
+        self::assertSame($names['eng-US'], $object->getDescription('eng-US'));
+        self::assertSame($names['pol-PL'], $object->getDescription('pol-PL'));
+    }
+
+    /**
+     * @param MultiLanguageDescription $object tested ValueObject
+     */
+    #[Depends('testNewClassWithMultiLanguageProperties')]
+    public function testGetMultiLanguageDefaultDescription($object): void
+    {
+        if (!$object instanceof MultiLanguageDescription) {
+            self::markTestSkipped(
+                get_class($object) . ' does not implement ' . MultiLanguageDescription::class
+            );
+        }
+
+        $reflection = new ReflectionClass($object);
+        $prioritizedLanguagesProperty = $reflection->getProperty('prioritizedLanguages');
+
+        $defaultLanguageProperty = $reflection->getProperty('mainLanguageCode');
+
+        // set not defined language to force default one
+        $prioritizedLanguagesProperty->setValue($object, ['ger-DE']);
+
+        $descriptions = $object->getDescriptions();
+        foreach ($descriptions as $languageCode => $description) {
+            // set $languageCode as default
+            $defaultLanguageProperty->setValue($object, $languageCode);
+            self::assertSame($description, $object->getDescription());
+        }
+    }
+}
