@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Ported to Ibexa 6.0: PHP `^8.5`, Symfony `^8.1`, Doctrine DBAL `^4.0`.
 * Renamed package to `vardumper/ibexa-migration-bundle` and namespace to
   `vardumper\IbexaMigrationBundle`; bundle class is now
-  `IbexaMigrationBundle` (command name `kaliop:migration:*` unchanged).
+  `VardumperIbexaMigrationBundle` (command name `kaliop:migration:*`
+  unchanged). The bundle name no longer clashes with `ibexa/migrations`.
 * PHPUnit upgraded to `^12.0`.
 
 ## Version 3.2.1
