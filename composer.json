@@ -44,9 +44,6 @@
         "symfony/validator": "^8.1",
         "symfony/var-dumper": "^8.1"
     },
-    "require-dev": {
-        "phpunit/phpunit": "^12.0"
-    },
     "conflict": {
         "kaliop/ezmigrationbundle": "*",
         "tanoconsulting/ezmigrationbundle2": "*",
@@ -58,9 +55,6 @@
     },
     "autoload": {
         "psr-4": { "vardumper\\IbexaMigrationBundle\\": "" }
-    },
-    "autoload-dev": {
-        "psr-4": { "vardumper\\IbexaMigrationBundle\\Tests\\": "Tests/" }
     },
     "config": {
         "allow-plugins": {

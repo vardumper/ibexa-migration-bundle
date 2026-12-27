@@ -1,3 +1,0 @@
--
-    type: 'sql'
-    mysql: 'drop table if exists ezmb_test_table_2;'

@@ -1,7 +1,0 @@
-# A migration as harmless as possible
--
-    type: reference
-    mode: set
-    identifier: kmb_test_701_ref
-    value: hello world
-    overwrite: true

@@ -482,16 +482,9 @@ for details.
 
 ## Running tests
 
-The bundle uses PHPUnit 12 to run functional tests. The tests boot a real
-Ibexa kernel and do *not* mock interaction with the database — they
-create/modify/delete many types of data in it. Run them inside an Ibexa 6
-installation (for example a DDEV install), using a dedicated database:
-
-```bash
-export KERNEL_CLASS=App\Kernel
-export APP_ENV=behat
-bin/phpunit -c vendor/vardumper/ibexa-migration-bundle/phpunit.xml.dist
-```
+This fork currently ships no test suite. The PHPUnit tests inherited from
+mrk-te targeted Ibexa 4.x (euts environment files `.euts.4.x.env`) and
+were removed with the Ibexa 6.0 port; a 6.0 test suite is future work.
 
 ## Our Backward Compatibility Promise
 
