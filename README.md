@@ -1,10 +1,14 @@
-# Ibexa Migration Bundle for Ibexa 6
+# Ibexa Migration Bundle for Ibexa 6 (Cohesivo)
 
 This bundle makes it easy to programmatically deploy changes to Ibexa
 database structure and contents, using migration definition files that are
 versioned alongside your code.
 
-It is the Ibexa 6 port of
+Ibexa 6 was renamed to Cohesivo. This bundle is intended for the
+open-source edition, which does not ship an ibexa/migration bundle, and
+provides the migration functionality for it.
+
+It descends from
 [mrk-te/ibexa-migration-bundle2](https://github.com/mrk-te/ibexa-migration-bundle2)
 (the Ibexa 5 line), which itself descends from
 [kaliop/ezmigrationbundle](https://github.com/kaliop-uk/ezmigrationbundle)

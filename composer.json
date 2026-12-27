@@ -1,7 +1,7 @@
 {
     "name": "vardumper/ibexa-migration-bundle",
     "type": "symfony-bundle",
-    "description": "The port of Kaliop eZ-Migration Bundle to Ibexa 6",
+    "description": "Migration bundle for Ibexa 6 (renamed Cohesivo), intended for the open-source edition, which does not ship an ibexa/migration bundle",
     "keywords": ["migrations", "database", "ibexa"],
     "license": "GPL-2.0",
     "authors": [
