@@ -3,16 +3,18 @@
 namespace vardumper\IbexaMigrationBundle;
 
 use vardumper\IbexaMigrationBundle\DependencyInjection\CompilerPass\TaggedServicesCompilerPass;
+use vardumper\IbexaMigrationBundle\DependencyInjection\IbexaMigrationExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
-class IbexaMigrationBundle extends Bundle
+class VardumperIbexaMigrationBundle extends Bundle
 {
-    public function getName(): string
+    // Renamed from IbexaMigrationBundle so the bundle name is distinct from
+    // ibexa/migrations' IbexaMigrationBundle and both can be enabled in the
+    // same kernel (e.g. Cohesivo installs).
+    public function getContainerExtension(): IbexaMigrationExtension
     {
-        // Distinct from ibexa/migrations' IbexaMigrationBundle so both can be
-        // enabled in the same kernel (e.g. Cohesivo installs).
-        return 'VardumperIbexaMigrationBundle';
+        return new IbexaMigrationExtension();
     }
 
     public function build(ContainerBuilder $container): void
